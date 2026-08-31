@@ -8,8 +8,8 @@
 //
 //    public static void sendEmail(String to, String subject, String messageText) {
 //
-//        final String from = "codecampuslms@gmail.com";        // 🔁 replace
-//        final String password = "aygm pggk qozf gmdc";       // 🔁 replace
+//        final String from = "yourgmail@gmail.com";
+//        final String password = "your-16-character-app-password";
 //
 //        Properties props = new Properties();
 //        props.put("mail.smtp.host", "smtp.gmail.com");
@@ -62,8 +62,8 @@ public class MailUtil {
 
     public static void sendEmail(String to, String subject, String messageText) {
 
-        final String from = "codecampuslms@gmail.com";
-        final String password = "aygm pggk qozf gmdc";
+        final String from = "yourgmail@gmail.com";
+        final String password = "your-16-character-app-password";
 
         Properties props = new Properties();
         props.put("mail.smtp.host", "smtp.gmail.com");
