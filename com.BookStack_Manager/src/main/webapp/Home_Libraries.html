@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Stack — Library Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#f5f3ef;
+  --bg2:#edeae3;
+  --bg3:#e4e0d8;
+  --card:#ffffff;
+  --card2:#faf9f7;
+  --border:#d8d4cc;
+  --border2:#c8c3b8;
+
+  --ink:#1a1714;
+  --ink2:#3a3530;
+  --ink3:#6b6660;
+  --ink4:#9a9590;
+
+  --blue:#2c5f8a;
+  --blue2:#3a7ab8;
+  --blue3:#d4e8f8;
+  --blue4:#e8f4fd;
+
+  --gold:#a07830;
+  --gold2:#c89840;
+  --gold3:#f0e8d0;
+  --gold4:#f8f4e8;
+
+  --accent:#5c3d6e;
+  --accent2:#7a5490;
+  --accent3:#e8dff2;
+
+  --teal:#1a6b5a;
+  --teal2:#2a8a70;
+  --teal3:#d0ede6;
+
+  --rose:#8a3030;
+  --rose2:#b84040;
+  --rose3:#f2dede;
+
+  --amber:#8a5a1a;
+  --amber2:#b87828;
+  --amber3:#f2e6d0;
+
+  --shadow-sm:0 1px 3px rgba(26,23,20,.07),0 1px 2px rgba(26,23,20,.04);
+  --shadow-md:0 4px 16px rgba(26,23,20,.09),0 2px 6px rgba(26,23,20,.05);
+  --shadow-lg:0 12px 40px rgba(26,23,20,.12),0 4px 12px rgba(26,23,20,.07);
+  --shadow-xl:0 24px 64px rgba(26,23,20,.14),0 8px 24px rgba(26,23,20,.08);
+
+  --radius:12px;
+  --radius-lg:18px;
+  --radius-xl:24px;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+}
+
+/* ── HEADER ── */
+.site-header{
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  box-shadow:var(--shadow-sm);
+}
+.header-inner{
+  max-width:1440px;margin:0 auto;
+  display:flex;align-items:center;gap:24px;
+  padding:0 32px;height:68px;
+}
+.logo{
+  display:flex;align-items:center;gap:12px;
+  text-decoration:none;flex-shrink:0;
+}
+.logo-icon{
+  width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;box-shadow:var(--shadow-sm);
+}
+.logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;
+}
+.logo-text span{color:var(--blue2);}
+
+.header-search{
+  flex:1;max-width:520px;margin:0 auto;position:relative;
+}
+.header-search input{
+  width:100%;padding:10px 16px 10px 42px;
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:50px;
+  font-family:'DM Sans',sans-serif;
+  font-size:.88rem;color:var(--ink);
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.header-search input:focus{
+  border-color:var(--blue2);
+  background:var(--card);
+  box-shadow:0 0 0 3px rgba(44,95,138,.1);
+}
+.header-search input::placeholder{color:var(--ink4);}
+.search-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--ink4);font-size:15px;pointer-events:none;
+}
+
+.header-stats{
+  display:flex;gap:8px;margin-left:auto;flex-shrink:0;
+}
+.stat-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:50px;
+  font-size:.78rem;font-weight:600;letter-spacing:.02em;
+  border:1px solid;
+}
+.stat-pill.blue{background:var(--blue4);border-color:rgba(44,95,138,.18);color:var(--blue);}
+.stat-pill.gold{background:var(--gold4);border-color:rgba(160,120,48,.18);color:var(--gold);}
+
+/* ── LAYOUT ── */
+.layout{
+  max-width:1440px;margin:0 auto;
+  display:flex;gap:0;
+  padding:0;
+  min-height:calc(100vh - 68px);
+}
+
+.main-content{
+  flex:1;
+  padding:32px 32px 80px;
+  overflow-y:auto;
+  min-width:0;
+}
+
+.sidebar{
+  width:340px;flex-shrink:0;
+  position:sticky;top:68px;
+  height:calc(100vh - 68px);
+  overflow-y:auto;
+  padding:28px 24px;
+  background:var(--card);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;gap:0;
+}
+
+/* ── CATEGORY NAV ── */
+.cat-nav{
+  display:flex;gap:8px;flex-wrap:wrap;
+  margin-bottom:28px;
+}
+.cat-btn{
+  padding:7px 16px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;
+  font-size:.8rem;font-weight:600;letter-spacing:.03em;
+  border:1.5px solid var(--border);
+  background:var(--card);color:var(--ink3);
+  cursor:pointer;transition:all .2s;
+}
+.cat-btn:hover{border-color:var(--blue2);color:var(--blue);background:var(--blue4);}
+.cat-btn.active{background:var(--blue);border-color:var(--blue);color:white;}
+
+/* ── SECTION ── */
+.section{margin-bottom:44px;}
+
+.section-header{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:20px;padding-bottom:14px;
+  border-bottom:1px solid var(--border);
+}
+.section-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+}
+.section-meta{flex:1;}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.45rem;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;
+  line-height:1;
+}
+.section-count{
+  font-size:.75rem;font-weight:500;
+  color:var(--ink4);margin-top:3px;
+  letter-spacing:.03em;text-transform:uppercase;
+}
+.view-all{
+  font-size:.78rem;font-weight:600;
+  color:var(--blue2);text-decoration:none;
+  padding:5px 12px;border-radius:6px;
+  border:1px solid rgba(58,122,184,.25);
+  transition:all .2s;
+}
+.view-all:hover{background:var(--blue4);border-color:var(--blue2);}
+
+/* ── BOOK GRID ── */
+.book-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  gap:16px;
+}
+
+.book-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  position:relative;
+  animation:bookin .4s cubic-bezier(.16,1,.3,1) both;
+}
+.book-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:var(--border2);
+}
+.book-card.selected{
+  border-color:var(--blue2);
+  box-shadow:0 0 0 3px rgba(44,95,138,.12),var(--shadow-md);
+}
+@keyframes bookin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.book-cover{
+  position:relative;overflow:hidden;
+  background:var(--bg2);
+  height:155px;
+}
+.book-cover img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .35s;
+  display:block;
+}
+.book-card:hover .book-cover img{transform:scale(1.06);}
+
+.book-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(26,23,20,.55) 0%,transparent 55%);
+  opacity:0;transition:opacity .25s;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:10px;
+}
+.book-card:hover .book-overlay{opacity:1;}
+.overlay-btn{
+  background:rgba(255,255,255,.92);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  font-size:.73rem;font-weight:700;
+  padding:5px 12px;border-radius:50px;
+  border:none;cursor:pointer;
+  letter-spacing:.03em;
+}
+
+.book-badge{
+  position:absolute;top:8px;right:8px;
+  font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 7px;border-radius:4px;
+  background:rgba(255,255,255,.9);color:var(--ink2);
+}
+.book-badge.new{background:var(--teal);color:white;}
+.book-badge.hot{background:var(--rose2);color:white;}
+.book-badge.top{background:var(--gold);color:white;}
+
+.book-info{padding:11px 12px 13px;}
+.book-name{
+  font-size:.83rem;font-weight:600;
+  color:var(--ink);line-height:1.3;
+  margin-bottom:4px;
+}
+.book-id{
+  font-size:.7rem;font-weight:500;
+  color:var(--ink4);letter-spacing:.04em;
+  display:flex;align-items:center;gap:5px;
+}
+.book-id::before{
+  content:'';display:inline-block;
+  width:4px;height:4px;border-radius:50%;
+  background:var(--border2);
+}
+
+/* ── SIDEBAR FORM ── */
+.form-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;font-weight:700;
+  color:var(--ink);margin-bottom:4px;
+}
+.form-sub{font-size:.78rem;color:var(--ink4);margin-bottom:20px;}
+
+.selected-books-area{
+  background:var(--bg);
+  border:1.5px dashed var(--border2);
+  border-radius:var(--radius);
+  min-height:70px;
+  padding:12px;
+  margin-bottom:18px;
+  transition:border-color .2s,background .2s;
+}
+.selected-books-area.has-book{
+  background:var(--blue4);
+  border-color:rgba(44,95,138,.3);
+  border-style:solid;
+}
+.selected-books-label{
+  font-size:.72rem;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink4);
+  margin-bottom:8px;display:block;
+}
+.selected-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;margin:3px 3px 3px 0;
+  background:var(--card);
+  border:1px solid rgba(44,95,138,.25);
+  border-radius:50px;
+  font-size:.75rem;font-weight:500;color:var(--blue);
+}
+.selected-pill .rm{
+  cursor:pointer;color:var(--ink4);font-size:13px;line-height:1;
+  transition:color .15s;
+}
+.selected-pill .rm:hover{color:var(--rose2);}
+.no-selection{font-size:.82rem;color:var(--ink4);font-style:italic;}
+
+.form-group{margin-bottom:16px;}
+.form-label{
+  display:block;font-size:.73rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:6px;
+}
+.form-input{
+  width:100%;padding:10px 13px;
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;
+  font-size:.87rem;color:var(--ink);
+  outline:none;
+  transition:border-color .2s,background .2s,box-shadow .2s;
+  -webkit-appearance:none;
+}
+.form-input:focus{
+  border-color:var(--blue2);
+  background:var(--card);
+  box-shadow:0 0 0 3px rgba(44,95,138,.1);
+}
+.form-input::placeholder{color:var(--ink4);}
+
+.form-divider{
+  height:1px;background:var(--border);
+  margin:20px 0;
+}
+
+.btn-row{display:flex;gap:10px;}
+
+.btn{
+  flex:1;padding:11px 18px;
+  font-family:'DM Sans',sans-serif;
+  font-size:.87rem;font-weight:600;
+  border-radius:var(--radius);
+  border:none;cursor:pointer;
+  transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  letter-spacing:.02em;
+}
+.btn-primary{
+  background:var(--blue);color:white;
+  box-shadow:0 2px 8px rgba(44,95,138,.3);
+}
+.btn-primary:hover{background:var(--blue2);box-shadow:0 4px 16px rgba(44,95,138,.4);transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+
+.btn-ghost{
+  background:var(--bg);color:var(--ink2);
+  border:1.5px solid var(--border2);
+}
+.btn-ghost:hover{background:var(--rose3);border-color:rgba(184,64,64,.3);color:var(--rose2);}
+
+.form-note{
+  margin-top:14px;padding:10px 12px;
+  background:var(--gold4);
+  border:1px solid rgba(160,120,48,.2);
+  border-radius:8px;
+  font-size:.75rem;color:var(--amber);
+  line-height:1.5;
+}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{
+  display:flex;align-items:flex-start;gap:12px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;padding:13px 16px;
+  min-width:280px;max-width:340px;
+  box-shadow:var(--shadow-xl);
+  pointer-events:all;
+  animation:toastin .4s cubic-bezier(.16,1,.3,1) both;
+  border-left:3px solid transparent;
+}
+.toast.success{border-left-color:var(--teal2);}
+.toast.error  {border-left-color:var(--rose2);}
+.toast.info   {border-left-color:var(--blue2);}
+@keyframes toastin{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastout{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(20px) scale(.95)}}
+.toast.hiding{animation:toastout .3s ease forwards;}
+.toast-icon{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.toast.success .toast-icon{background:var(--teal3);color:var(--teal);}
+.toast.error   .toast-icon{background:var(--rose3);color:var(--rose2);}
+.toast.info    .toast-icon{background:var(--blue3);color:var(--blue);}
+.toast-body{flex:1;}
+.toast-title{font-size:.8rem;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.toast-msg{font-size:.73rem;color:var(--ink3);line-height:1.4;}
+.toast-close{background:none;border:none;cursor:pointer;font-size:16px;color:var(--ink4);padding:0 0 0 6px;transition:color .15s;}
+.toast-close:hover{color:var(--ink);}
+
+/* ── SECTION COLOR THEMES ── */
+.sec-history .section-icon{background:var(--gold3);color:var(--gold);}
+.sec-coding  .section-icon{background:var(--blue4);color:var(--blue);}
+.sec-story   .section-icon{background:var(--accent3);color:var(--accent);}
+.sec-science .section-icon{background:var(--teal3);color:var(--teal);}
+.sec-fiction .section-icon{background:var(--rose3);color:var(--rose);}
+.sec-self    .section-icon{background:var(--amber3);color:var(--amber);}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  text-align:center;padding:48px 24px;
+  color:var(--ink4);
+}
+.empty-state .es-icon{font-size:36px;margin-bottom:12px;}
+.empty-state p{font-size:.88rem;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--ink4);}
+
+@media(max-width:960px){
+  .sidebar{display:none;}
+  .header-stats{display:none;}
+}
+@media(max-width:680px){
+  .main-content{padding:20px 16px 60px;}
+  .book-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;}
+  .header-inner{padding:0 16px;}
+  .cat-nav{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">📚</div>
+      <span class="logo-text">Book<span>Stack</span></span>
+    </a>
+
+    <div class="header-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchBar" placeholder="Search books by title, ID, or category…" oninput="searchBooks()">
+    </div>
+
+    <div class="header-stats">
+      <div class="stat-pill blue">📖 48 Books</div>
+      <div class="stat-pill gold" id="cartPill">🛒 0 Selected</div>
+    </div>
+  </div>
+</header>
+
+<!-- CATEGORY NAV -->
+<div style="background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;">
+  <div style="max-width:1440px;margin:0 auto;display:flex;align-items:center;height:50px;gap:8px;overflow-x:auto;">
+    <button class="cat-btn active" onclick="scrollTo('history',this)">🏛 History</button>
+    <button class="cat-btn" onclick="scrollTo('coding',this)">💻 Coding</button>
+    <button class="cat-btn" onclick="scrollTo('story',this)">📖 Stories</button>
+    <button class="cat-btn" onclick="scrollTo('science',this)">🔬 Science</button>
+    <button class="cat-btn" onclick="scrollTo('fiction',this)">🌌 Fiction</button>
+    <button class="cat-btn" onclick="scrollTo('self',this)">🌱 Self-Help</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- MAIN CONTENT -->
+<div class="main-content" id="mainContent">
+
+  <!-- HISTORY -->
+  <div class="section sec-history" id="sec-history">
+    <div class="section-header">
+      <div class="section-icon">🏛</div>
+      <div class="section-meta">
+        <div class="section-title">History Books</div>
+        <div class="section-count">8 titles available</div>
+      </div>
+      <a href="#" class="view-all">View all →</a>
+    </div>
+    <div class="book-grid" id="history">
+      <!-- 8 books -->
+    </div>
+  </div>
+
+  <!-- CODING -->
+  <div class="section sec-coding" id="sec-coding">
+    <div class="section-header">
+      <div class="section-icon">💻</div>
+      <div class="section-meta">
+        <div class="section-title">Coding & Programming</div>
+        <div class="section-count">8 titles available</div>
+      </div>
+      <a href="#" class="view-all">View all →</a>
+    </div>
+    <div class="book-grid" id="coding">
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <div class="section sec-story" id="sec-story">
+    <div class="section-header">
+      <div class="section-icon">📖</div>
+      <div class="section-meta">
+        <div class="section-title">Story Books</div>
+        <div class="section-count">8 titles available</div>
+      </div>
+      <a href="#" class="view-all">View all →</a>
+    </div>
+    <div class="book-grid" id="story">
+    </div>
+  </div>
+
+  <!-- SCIENCE -->
+  <div class="section sec-science" id="sec-science">
+    <div class="section-header">
+      <div class="section-icon">🔬</div>
+      <div class="section-meta">
+        <div class="section-title">Science & Technology</div>
+        <div class="section-count">8 titles available</div>
+      </div>
+      <a href="#" class="view-all">View all →</a>
+    </div>
+    <div class="book-grid" id="science">
+    </div>
+  </div>
+
+  <!-- FICTION -->
+  <div class="section sec-fiction" id="sec-fiction">
+    <div class="section-header">
+      <div class="section-icon">🌌</div>
+      <div class="section-meta">
+        <div class="section-title">Fiction & Novels</div>
+        <div class="section-count">8 titles available</div>
+      </div>
+      <a href="#" class="view-all">View all →</a>
+    </div>
+    <div class="book-grid" id="fiction">
+    </div>
+  </div>
+
+  <!-- SELF HELP -->
+  <div class="section sec-self" id="sec-self">
+    <div class="section-header">
+      <div class="section-icon">🌱</div>
+      <div class="section-meta">
+        <div class="section-title">Self-Help & Growth</div>
+        <div class="section-count">8 titles available</div>
+      </div>
+      <a href="#" class="view-all">View all →</a>
+    </div>
+    <div class="book-grid" id="self">
+    </div>
+  </div>
+
+</div>
+
+<!-- SIDEBAR FORM -->
+<aside class="sidebar">
+  <div class="form-title">Issue Books</div>
+  <div class="form-sub">Select books from the library, then fill in borrower details.</div>
+
+  <span class="selected-books-label">Selected Books</span>
+  <div class="selected-books-area" id="selectedArea">
+    <span class="no-selection" id="noSelectionMsg">Click any book cover to select it…</span>
+  </div>
+
+
+  <form id="issueForm" action="Book_Details" method="post">
+    <input type="hidden" name="bookIds" id="bookIdsInput">
+
+    <div class="form-group">
+      <label class="form-label">Borrower Email <span style="color:var(--rose2)">*</span></label>
+      <input class="form-input" type="email" name="email" id="email" placeholder="student@library.edu" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Borrower Name</label>
+      <input class="form-input" type="text" name="borrowerName" id="borrowerName" placeholder="Full name (optional)">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Return Date <span style="color:var(--rose2)">*</span></label>
+      <input class="form-input" type="date" name="returnDate" id="returnDate" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Purpose</label>
+      <select class="form-input" name="purpose" id="purpose">
+        <option value="">Select purpose…</option>
+        <option value="study">Study / Reference</option>
+        <option value="research">Research</option>
+        <option value="reading">Leisure Reading</option>
+        <option value="assignment">Assignment</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="form-divider"></div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">
+        <span>📤</span> Issue Books
+      </button>
+      <button type="button" class="btn btn-ghost" onclick="clearAll()">
+        <span>✕</span> Clear
+      </button>
+    </div>
+  </form>
+
+  <div class="form-note">
+    📌 Books must be returned by the selected date. Late returns may incur a fine.
+  </div>
+
+  <div class="form-divider"></div>
+  <div style="font-size:.75rem;color:var(--ink4);text-align:center;line-height:1.6;">
+    Library Hours: Mon–Sat · 9 AM – 7 PM<br>
+    Need help? <a href="mailto:library@portal.edu" style="color:var(--blue2);text-decoration:none;font-weight:600;">library@portal.edu</a>
+  </div>
+</aside>
+
+</div>
+
+<script>
+/* ────────────────────────────────────────────
+   BOOK DATA
+──────────────────────────────────────────── */
+const BOOKS = {
+  history:[
+    {id:'H101',name:'History of the World',cover:'8231856',badge:'top'},
+    {id:'H102',name:'Ancient India',cover:'8231996'},
+    {id:'H103',name:'Modern History',cover:'8232000'},
+    {id:'H104',name:'World War II',cover:'8232001',badge:'hot'},
+    {id:'H105',name:'Medieval Times',cover:'8232002'},
+    {id:'H106',name:'Indian Freedom',cover:'8232003'},
+    {id:'H107',name:'Civilizations',cover:'8232004'},
+    {id:'H108',name:'Ancient Cultures',cover:'8232005',badge:'new'},
+  ],
+  coding:[
+    {id:'C101',name:'Java Programming',cover:'8091016',badge:'top'},
+    {id:'C102',name:'Python Basics',cover:'8091017',badge:'hot'},
+    {id:'C103',name:'C Programming',cover:'8091018'},
+    {id:'C104',name:'Web Development',cover:'8091019'},
+    {id:'C105',name:'Data Structures',cover:'8091020'},
+    {id:'C106',name:'Algorithms',cover:'8091021'},
+    {id:'C107',name:'React & Frontend',cover:'8091022',badge:'new'},
+    {id:'C108',name:'Node.js Guide',cover:'8091023'},
+  ],
+  story:[
+    {id:'S101',name:'Short Stories',cover:'10521270'},
+    {id:'S102',name:'Adventure Tales',cover:'10521271',badge:'hot'},
+    {id:'S103',name:'Fairy Tales',cover:'10521272'},
+    {id:'S104',name:'Moral Stories',cover:'10521273'},
+    {id:'S105',name:'Bedtime Stories',cover:'10521274'},
+    {id:'S106',name:'Animal Stories',cover:'10521275'},
+    {id:'S107',name:'Kids Stories',cover:'10521276',badge:'new'},
+    {id:'S108',name:'Classic Stories',cover:'10521277'},
+  ],
+  science:[
+    {id:'SC101',name:'Physics Vol.1',cover:'8231016',badge:'top'},
+    {id:'SC102',name:'Chemistry Basics',cover:'8231017'},
+    {id:'SC103',name:'Biology Guide',cover:'8231018'},
+    {id:'SC104',name:'Space & Cosmos',cover:'8231019',badge:'hot'},
+    {id:'SC105',name:'Earth Science',cover:'8231020'},
+    {id:'SC106',name:'Human Anatomy',cover:'8231021'},
+    {id:'SC107',name:'Quantum Physics',cover:'8231022',badge:'new'},
+    {id:'SC108',name:'Climate Science',cover:'8231023'},
+  ],
+  fiction:[
+    {id:'F101',name:'Sci-Fi Universe',cover:'7222246',badge:'top'},
+    {id:'F102',name:'Mystery Island',cover:'7222247',badge:'hot'},
+    {id:'F103',name:'Fantasy Realms',cover:'7222248'},
+    {id:'F104',name:'Time Traveller',cover:'7222249'},
+    {id:'F105',name:'Space Odyssey',cover:'7222250'},
+    {id:'F106',name:'The Lost World',cover:'7222251'},
+    {id:'F107',name:'Dark Matters',cover:'7222252',badge:'new'},
+    {id:'F108',name:'Parallel Lives',cover:'7222253'},
+  ],
+  self:[
+    {id:'SH101',name:'Atomic Habits',cover:'12017024',badge:'top'},
+    {id:'SH102',name:'Deep Work',cover:'12017025'},
+    {id:'SH103',name:'Mindfulness',cover:'12017026',badge:'hot'},
+    {id:'SH104',name:'The 5 AM Club',cover:'12017027'},
+    {id:'SH105',name:'Leadership Guide',cover:'12017028'},
+    {id:'SH106',name:'Think & Grow',cover:'12017029'},
+    {id:'SH107',name:'The Power of Now',cover:'12017030',badge:'new'},
+    {id:'SH108',name:'Focus Method',cover:'12017031'},
+  ],
+};
+
+/* ────────────────────────────────────────────
+   RENDER BOOKS
+──────────────────────────────────────────── */
+function renderBooks(){
+  Object.entries(BOOKS).forEach(([cat,books])=>{
+    const container=document.getElementById(cat);
+    if(!container)return;
+    books.forEach((book,i)=>{
+      const div=document.createElement('div');
+      div.className='book-card';
+      div.id=`card-${book.id}`;
+      div.style.animationDelay=`${i*0.04}s`;
+      div.dataset.name=book.name;
+      div.dataset.id=book.id;
+      div.dataset.cat=cat;
+      div.innerHTML=`
+        <div class="book-cover">
+          <img src="https://covers.openlibrary.org/b/id/${book.cover}-L.jpg"
+               alt="${book.name}"
+               onerror="this.src='https://via.placeholder.com/150x200/e4e0d8/9a9590?text=${encodeURIComponent(book.name)}'">
+          <div class="book-overlay">
+            <button class="overlay-btn" onclick="toggleBook('${book.id}','${book.name}',event)">+ Select</button>
+          </div>
+          ${book.badge?`<span class="book-badge ${book.badge}">${book.badge.toUpperCase()}</span>`:''}
+        </div>
+        <div class="book-info">
+          <div class="book-name">${book.name}</div>
+          <div class="book-id">${book.id}</div>
+        </div>`;
+      div.addEventListener('click',(e)=>{
+        if(e.target.classList.contains('overlay-btn'))return;
+        toggleBook(book.id,book.name,e);
+      });
+      container.appendChild(div);
+    });
+  });
+}
+
+/* ────────────────────────────────────────────
+   SELECTION STATE
+──────────────────────────────────────────── */
+const selected=new Map(); // id -> name
+
+function toggleBook(id,name,e){
+  e&&e.stopPropagation();
+  if(selected.has(id)){
+    selected.delete(id);
+    showToast('info','Removed','Book removed from selection.');
+  } else {
+    if(selected.size>=5){showToast('error','Limit Reached','You can select up to 5 books at once.');return;}
+    selected.set(id,name);
+    showToast('success','Added',`"${name}" added to your selection.`);
+  }
+  updateSelectedUI();
+  updateCardState(id);
+}
+
+function removeBook(id){
+  selected.delete(id);
+  updateSelectedUI();
+  updateCardState(id);
+}
+
+function updateCardState(id){
+  const card=document.getElementById(`card-${id}`);
+  if(!card)return;
+  card.classList.toggle('selected',selected.has(id));
+  const btn=card.querySelector('.overlay-btn');
+  if(btn)btn.textContent=selected.has(id)?'✓ Selected':'+ Select';
+}
+
+function updateSelectedUI(){
+  const area=document.getElementById('selectedArea');
+  const noMsg=document.getElementById('noSelectionMsg');
+  const pill=document.getElementById('cartPill');
+
+  area.innerHTML='';
+  pill.textContent=`🛒 ${selected.size} Selected`;
+
+  if(selected.size===0){
+    area.classList.remove('has-book');
+    area.appendChild(Object.assign(document.createElement('span'),{className:'no-selection',textContent:'Click any book cover to select it…'}));
+  } else {
+    area.classList.add('has-book');
+    selected.forEach((name,id)=>{
+      const p=document.createElement('div');
+      p.className='selected-pill';
+      p.innerHTML=`<span>${name}</span><span class="rm" title="Remove" onclick="removeBook('${id}')">×</span>`;
+      area.appendChild(p);
+    });
+  }
+  document.getElementById('bookIdsInput').value=[...selected.keys()].join(',');
+}
+
+/* ────────────────────────────────────────────
+   SEARCH
+──────────────────────────────────────────── */
+function searchBooks(){
+  const q=document.getElementById('searchBar').value.toLowerCase().trim();
+  const cards=document.querySelectorAll('.book-card');
+  cards.forEach(card=>{
+    const match=card.dataset.name.toLowerCase().includes(q)||card.dataset.id.toLowerCase().includes(q)||card.dataset.cat.toLowerCase().includes(q);
+    card.style.display=match?'':'none';
+  });
+  // hide empty sections
+  document.querySelectorAll('.section').forEach(sec=>{
+    const visible=[...sec.querySelectorAll('.book-card')].some(c=>c.style.display!=='none');
+    sec.style.display=visible?'':'none';
+  });
+}
+
+/* ────────────────────────────────────────────
+   CLEAR ALL
+──────────────────────────────────────────── */
+function clearAll(){
+  selected.forEach((_,id)=>updateCardState(id));
+  selected.clear();
+  updateSelectedUI();
+  document.getElementById('email').value='';
+  document.getElementById('borrowerName').value='';
+  document.getElementById('returnDate').value='';
+  document.getElementById('purpose').value='';
+  showToast('info','Cleared','Form has been reset.');
+}
+
+/* ────────────────────────────────────────────
+   SCROLL TO SECTION
+──────────────────────────────────────────── */
+function scrollTo(cat,btn){
+  const sec=document.getElementById(`sec-${cat}`);
+  if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ────────────────────────────────────────────
+   FORM SUBMIT
+──────────────────────────────────────────── */
+document.getElementById('issueForm').addEventListener('submit', function (e) {
+	  if (selected.size === 0) {
+	    e.preventDefault();
+	    showToast('error', 'No Books', 'Please select at least one book first.');
+	    return;
+	  }
+
+	  document.getElementById('bookIdsInput').value =
+	    [...selected.keys()].join(',');
+
+	  // optional UX toast
+	  showToast('success', 'Processing', 'Issuing selected books...');
+	});
+/* ────────────────────────────────────────────
+   TOAST
+──────────────────────────────────────────── */
+function showToast(type,title,msg){
+  const c=document.getElementById('toastContainer');
+  const icons={success:'✓',error:'✕',info:'i'};
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<div class="toast-icon">${icons[type]||'!'}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.classList.add('hiding');setTimeout(()=>t.remove(),300);},3500);
+}
+
+/* ────────────────────────────────────────────
+   INTERSECTION OBSERVER — active nav
+──────────────────────────────────────────── */
+const sectionIds=['history','coding','story','science','fiction','self'];
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const cat=entry.target.id.replace('sec-','');
+      document.querySelectorAll('.cat-btn').forEach((b,i)=>{
+        b.classList.toggle('active',sectionIds[i]===cat);
+      });
+    }
+  });
+},{threshold:.2,rootMargin:'-80px 0px -60% 0px'});
+
+/* ────────────────────────────────────────────
+   INIT
+──────────────────────────────────────────── */
+renderBooks();
+document.querySelectorAll('.section').forEach(s=>observer.observe(s));
+
+// Set min return date to tomorrow
+const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+document.getElementById('returnDate').min=tomorrow.toISOString().split('T')[0];
+</script>
+</body>
+</html>

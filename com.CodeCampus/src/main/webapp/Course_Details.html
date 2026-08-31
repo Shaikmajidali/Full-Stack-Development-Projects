@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Course Details</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Segoe UI';
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:
+            radial-gradient(circle at top, rgba(102,126,234,0.85), rgba(43,45,66,0.95)),
+            url("Images/Logo.png") no-repeat center/cover;
+        }
+
+        .container{
+            width:400px;
+            padding:30px;
+            border-radius:16px;
+            background:rgba(255,255,255,0.1);
+            backdrop-filter:blur(20px);
+            box-shadow:0 10px 40px rgba(0,0,0,0.4);
+            animation:fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn{
+            from{opacity:0; transform:translateY(30px);}
+            to{opacity:1; transform:translateY(0);}
+        }
+
+        h2{
+            text-align:center;
+            color:white;
+            margin-bottom:20px;
+        }
+
+        .field{margin-bottom:15px;}
+
+        label{
+            color:white;
+            font-size:13px;
+            font-weight:bold;
+        }
+
+        input, select{
+            width:100%;
+            padding:10px;
+            margin-top:5px;
+            border:none;
+            border-radius:8px;
+            background:rgba(255,255,255,0.2);
+            color:white;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:#3b82f6;
+            color:white;
+            font-size:16px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        button:hover{
+            transform:scale(1.05);
+            background:#2563eb;
+        }
+
+        /* ===== STATUS POPUP ===== */
+        .status-popup{
+            position:fixed;
+            top:50%;
+            left:50%;
+            transform:translate(-50%,-50%) scale(0.8);
+            width:350px;
+            padding:25px;
+            border-radius:15px;
+            background:white;
+            text-align:center;
+            box-shadow:0 20px 60px rgba(0,0,0,0.4);
+            opacity:0;
+            pointer-events:none;
+            transition:0.4s;
+        }
+
+        .status-popup.show{
+            opacity:1;
+            transform:translate(-50%,-50%) scale(1);
+            pointer-events:auto;
+        }
+
+        .status-popup h3{
+            margin-bottom:10px;
+        }
+
+        .success{color:green;}
+        .error{color:red;}
+        .warning{color:orange;}
+
+        .status-icon{
+            font-size:40px;
+            margin-bottom:10px;
+        }
+
+        .close-btn{
+            margin-top:15px;
+            padding:8px 20px;
+            border:none;
+            border-radius:8px;
+            background:#3b82f6;
+            color:white;
+            cursor:pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<form action="Course_Details_Backend" method="post" onsubmit="return prepareTime()">
+
+<div class="container">
+
+<h2>Update Course Details</h2>
+
+<div class="field">
+    <label>COURSE</label>
+    <input type="text" name="course" id="course" placeholder="Enter Course" required>
+</div>
+
+<div class="field">
+    <label>CLASS TIME</label>
+
+    <input type="time" id="time" required>
+
+    <select id="ampm">
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+    </select>
+
+    <input type="hidden" name="time" id="finalTime">
+</div>
+
+<div class="field">
+    <label>Google Meet Link</label>
+    <input type="text" name="link" placeholder="Enter link" required>
+</div>
+
+<button type="submit">Update Course</button>
+
+</div>
+</form>
+
+<!-- STATUS POPUP -->
+<div id="statusPopup" class="status-popup">
+    <div id="statusIcon" class="status-icon">✔</div>
+    <h3 id="statusTitle">Course Update Status</h3>
+    <p id="statusMsg"></p>
+    <button class="close-btn" onclick="closePopup()">OK</button>
+</div>
+
+<script>
+
+// ===== TIME FORMAT =====
+function prepareTime() {
+
+    let time = document.getElementById("time").value;
+    let ampm = document.getElementById("ampm").value;
+
+    if(time === ""){
+        alert("Please select time");
+        return false;
+    }
+
+    let parts = time.split(":");
+    let hour = parseInt(parts[0]);
+    let minute = parts[1];
+
+    let finalHour = hour % 12;
+    finalHour = finalHour ? finalHour : 12;
+
+    let finalTime = finalHour + ":" + minute + " " + ampm;
+
+    document.getElementById("finalTime").value = finalTime;
+
+    return true;
+}
+
+// ===== SHOW POPUP =====
+function showStatus(type, message){
+
+    let popup = document.getElementById("statusPopup");
+    let icon = document.getElementById("statusIcon");
+    let msg = document.getElementById("statusMsg");
+
+    popup.classList.add("show");
+
+    if(type === "success"){
+        icon.innerHTML = "✔";
+        icon.className = "status-icon success";
+    }
+    else if(type === "notfound"){
+        icon.innerHTML = "⚠";
+        icon.className = "status-icon warning";
+    }
+    else{
+        icon.innerHTML = "✖";
+        icon.className = "status-icon error";
+    }
+
+    msg.innerText = message;
+}
+
+function closePopup(){
+    document.getElementById("statusPopup").classList.remove("show");
+}
+
+// ===== GET RESPONSE FROM BACKEND =====
+// Example: ?status=success&count=1&time=18:12
+window.onload = function(){
+
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("status");
+
+    if(status === "success"){
+        const count = params.get("count");
+        const time = params.get("time");
+        showStatus("success", `Course updated for ${count} students (Time saved as ${time})`);
+    }
+    else if(status === "notfound"){
+        showStatus("notfound", "Course not found!");
+    }
+    else if(status === "failed"){
+        showStatus("error", "Failed to update course!");
+    }
+}
+
+</script>
+
+</body>
+</html>

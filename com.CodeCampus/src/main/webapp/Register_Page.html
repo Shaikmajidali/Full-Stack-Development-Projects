@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial;
+}
+
+/* BODY */
+body{
+    height:100vh;
+    display:flex;
+    background:linear-gradient(rgba(10,10,30,0.85), rgba(10,10,30,0.95)),
+               url("Images/Logo.png") no-repeat center/cover;
+    color:white;
+}
+
+/* MAIN */
+.main{
+    display:flex;
+    width:100%;
+}
+
+/* LEFT */
+.left{
+    width:50%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+.left h1{
+    font-size:42px;
+    color:#00e5ff;
+    margin-bottom:20px;
+}
+
+.images{
+    display:flex;
+    gap:15px;
+}
+
+.images img{
+    width:140px;
+    height:170px;
+    border-radius:15px;
+    object-fit:cover;
+    transition:0.4s;
+    transform:rotateY(20deg);
+}
+
+.images img:hover{
+    transform:scale(1.1) rotateY(0deg);
+}
+
+/* RIGHT */
+.right{
+    width:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* FORM */
+.container{
+    width:720px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(18px);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:15px;
+    color:#00e5ff;
+}
+
+/* ROW */
+.row{
+    display:flex;
+    gap:12px;
+    margin-bottom:10px;
+    align-items:center;
+}
+
+/* FIELD */
+.field{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+/* LABEL */
+label{
+    font-size:12px;
+    margin-bottom:3px;
+}
+
+/* INPUT */
+input{
+    padding:8px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:13px;
+}
+
+input:focus{
+    border-color:#00e5ff;
+    outline:none;
+}
+
+/* ERROR */
+.error{
+    border-color:red !important;
+}
+
+/* RADIO */
+.radio-group{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+/* COURSE */
+.course-container{
+    margin-top:10px;
+}
+
+.course-title{
+    text-align:center;
+    margin-bottom:8px;
+}
+
+.course-options{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+}
+
+.course{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:rgba(255,255,255,0.1);
+    padding:6px;
+    border-radius:8px;
+    width:90px;
+    font-size:12px;
+}
+
+.course img{
+    width:35px;
+    height:35px;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    background:linear-gradient(45deg,#00e5ff,#007bff);
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:14px;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .main{
+        flex-direction:column;
+    }
+    .left,.right{
+        width:100%;
+    }
+}
+
+/* 🔥 CENTER 3D POPUP */
+.center-popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    padding:25px 40px;
+    border-radius:15px;
+    color:#28396C;
+    font-size:18px;
+    text-align:center;
+    z-index:1000;
+
+    background: #79AE6F;
+    backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.6),
+        inset 0 0 20px rgba(255,255,255,0.1);
+
+    transition:0.4s;
+}
+
+.center-popup.show{
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.center-popup.success{
+    border:2px solid #00ff9d;
+}
+
+.center-popup.fail{
+    border:2px solid red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+<!-- LEFT -->
+<div class="left">
+    <h1>CodeCampus LMS</h1>
+
+    <div class="images">
+        <img src="Images/girl.png">
+        <img src="Images/men.png">
+        <img src="Images/online.png">
+    </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+<div class="container">
+
+<div id="centerPopup" class="center-popup"></div>
+
+<h2>CodeCampus Registration</h2>
+
+<form id="form" action="Register_Backend" method="post" enctype="multipart/form-data">
+
+<div class="row">
+    <div class="field">
+        <label>Full Name</label>
+        <input type="text" name="fullname" required>
+    </div>
+    <div class="field">
+        <label>Father Name</label>
+        <input type="text" name="fathername" required>
+    </div>
+</div>
+
+<div class="row">
+    <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" required>
+    </div>
+    <div class="field">
+        <label>Mobile</label>
+        <input type="text" name="mobile" id="mobile" maxlength="10" required>
+    </div>
+</div>
+
+<div class="row">
+    <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" name="dob" id="dob" required>
+    </div>
+    <div class="field">
+        <label>Age</label>
+        <input type="number" name="age" id="age" required>
+    </div>
+</div>
+
+<div class="row">
+    <div class="field">
+        <label>College Name</label>
+        <input type="text" name="college" required>
+    </div>
+    <div class="field">
+        <label>Aadhaar</label>
+        <input type="text" name="aadhaar" id="aadhaar" maxlength="12" required>
+    </div>
+</div>
+
+<!-- GENDER + RESUME -->
+<div class="row">
+    <div class="field">
+        <label>Gender</label>
+        <div class="radio-group">
+            <label><input type="radio" name="gender" value="Male" required> Male</label>
+            <label><input type="radio" name="gender" value="Female"> Female</label>
+            <label><input type="radio" name="gender" value="Other"> Other</label>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Resume</label>
+        <input type="file" name="resume" required>
+    </div>
+</div>
+
+<div class="row">
+    <div class="field">
+        <label>Memo</label>
+        <input type="file" name="memo" required>
+    </div>
+    <div class="field">
+        <label>Photo</label>
+        <input type="file" name="photo" required>
+    </div>
+</div>
+
+<!-- COURSE -->
+<div class="course-container">
+    <h3 class="course-title">Select Course</h3>
+
+    <div class="course-options">
+        <label class="course">
+            <input type="radio" name="course" value="Full Stack Java" required>
+            <img src="Images/full.PNG">
+            <span>Java FS</span>
+        </label>
+
+        <label class="course">
+            <input type="radio" name="course" value="Python">
+            <img src="Images/python.PNG">
+            <span>Python</span>
+        </label>
+
+        <label class="course">
+            <input type="radio" name="course" value="Core Java">
+            <img src="Images/java.PNG">
+            <span>Core Java</span>
+        </label>
+
+        <label class="course">
+            <input type="radio" name="course" value="Html,Css,JS">
+            <img src="Images/Html.JPG">
+            <span>HTML</span>
+        </label>
+    </div>
+</div>
+
+<button type="submit">Register</button>
+
+</form>
+
+</div>
+</div>
+
+</div>
+
+<!-- 🔥 ADDED POPUP DIV -->
+<div id="popup" class="popup"></div>
+
+<script>
+
+// AUTO AGE
+document.getElementById("dob").addEventListener("change", function(){
+    let dob = new Date(this.value);
+    let age = new Date().getFullYear() - dob.getFullYear();
+    document.getElementById("age").value = age;
+});
+
+// VALIDATION
+document.getElementById("form").addEventListener("submit", function(e){
+
+    let mobile = document.getElementById("mobile");
+    let aadhaar = document.getElementById("aadhaar");
+
+    mobile.classList.remove("error");
+    aadhaar.classList.remove("error");
+
+    let valid = true;
+
+    if (!/^\d{10}$/.test(mobile.value)) {
+        mobile.classList.add("error");
+        valid = false;
+    }
+
+    if (!/^\d{12}$/.test(aadhaar.value)) {
+        aadhaar.classList.add("error");
+        valid = false;
+    }
+
+    if(!valid){
+        e.preventDefault();
+    }
+});
+
+
+
+let params = new URLSearchParams(window.location.search);
+let status = params.get("status");
+
+let centerPopup = document.getElementById("centerPopup");
+
+if(status === "success"){
+    centerPopup.innerText = "✅ Successful Register. Check your email for Signin";
+    centerPopup.className = "center-popup success show";
+}
+else if(status === "fail"){
+    centerPopup.innerText = "❌ Failed to Register";
+    centerPopup.className = "center-popup fail show";
+}
+else if(status === "email"){
+    centerPopup.innerText = "❌ One email already registered";
+    centerPopup.className = "center-popup fail show";
+}
+else if(status === "aadhaar"){
+    centerPopup.innerText = "❌ Change the Aadhaar card number";
+    centerPopup.className = "center-popup fail show";
+}
+
+if(status){
+    setTimeout(()=>{
+        centerPopup.style.transform = "translate(-150%,-50%) scale(0)";
+    },2000);
+
+    setTimeout(()=>{
+        centerPopup.style.transform = "translate(150%,-50%) scale(0)";
+    },3000);
+}
+
+</script>
+
+
+</body>
+</html>

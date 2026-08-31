@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CodeCampus LMS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* BODY BACKGROUND */
+body{
+    height:100vh;
+    background:
+        linear-gradient(rgba(10,10,30,0.7), rgba(10,10,30,0.9)),
+        url("Logo.png") no-repeat center center/cover;
+    color:white;
+    overflow:hidden;
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 60px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(12px);
+}
+
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    color:#00e5ff;
+    letter-spacing:1px;
+}
+
+nav a{
+    margin-left:30px;
+    text-decoration:none;
+    color:white;
+    font-size:16px;
+    transition:0.3s;
+}
+
+nav a:hover{
+    color:#00e5ff;
+}
+
+/* MAIN CONTAINER */
+.container{
+    height:calc(100vh - 80px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 80px;
+}
+
+/* LEFT CONTENT */
+.content{
+    max-width:500px;
+}
+
+.content h1{
+    font-size:55px;
+    line-height:1.2;
+}
+
+.content p{
+    margin-top:15px;
+    font-size:18px;
+    color:#ccc;
+}
+
+/* BUTTON */
+.btn{
+    margin-top:25px;
+    padding:14px 35px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(45deg,#00e5ff,#007bff);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 15px #00e5ff;
+}
+
+/* RIGHT SLIDER */
+.slider{
+    width:420px;
+    height:300px;
+    position:relative;
+    perspective:1200px;
+}
+
+/* SLIDES */
+.slide{
+    position:absolute;
+    width:100%;
+    height:100%;
+    opacity:0;
+    transform:translateX(50px) scale(0.8) rotateY(25deg);
+    transition:1.5s;
+    border-radius:20px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(10px);
+}
+
+/* IMAGE */
+.slide img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    opacity:0.9;
+}
+
+/* ACTIVE */
+.active{
+    opacity:1;
+    transform:translateX(0) scale(1) rotateY(0deg);
+    z-index:2;
+}
+
+/* FLOAT ANIMATION */
+@keyframes float{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-15px);}
+    100%{transform:translateY(0px);}
+}
+
+.slider{
+    animation:float 6s ease-in-out infinite;
+}
+
+/* GLOW */
+@keyframes glow{
+    0%{box-shadow:0 0 10px #00e5ff;}
+    50%{box-shadow:0 0 25px #00e5ff;}
+    100%{box-shadow:0 0 10px #00e5ff;}
+}
+
+.slide.active{
+    animation:glow 3s infinite;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .container{
+        flex-direction:column;
+        text-align:center;
+    }
+    .slider{
+        margin-top:30px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CodeCampus</div>
+    <nav>
+        <a href="Register_Page.html" target="_blank">Sign Up</a>
+        <a href="SignIn_Page.html" target="_blank">Sign In</a>
+        <a href="About_Page.html" target="_blank">About</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- LEFT TEXT -->
+    <div class="content">
+        <h1>Learn Smarter with CodeCampus</h1>
+        <p>Interactive LMS platform to learn coding, attend live classes and grow your skills.</p>
+        <a href="Register_Page.html" target="_blank"><button class="btn">Get Started</button></a>
+    </div>
+
+    <!-- RIGHT SLIDER -->
+    <div class="slider">
+        <div class="slide active">
+            <img src="Images/girl.png">
+        </div>
+        <div class="slide">
+            <img src="Images/men.png">
+        </div>
+        <div class="slide">
+            <img src="Images/online.png">
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+let slides = document.querySelectorAll(".slide");
+let index = 0;
+
+/* 3 images → 45s → each 15s */
+setInterval(() => {
+    slides[index].classList.remove("active");
+    index = (index + 1) % slides.length;
+    slides[index].classList.add("active");
+}, 15000);
+
+</script>
+
+</body>
+</html>

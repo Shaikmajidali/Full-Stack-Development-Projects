@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Video Upload</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+
+    /* 3D theme background with image */
+    background: 
+        radial-gradient(circle at top, rgba(102,126,234,0.85), rgba(43,45,66,0.95)),
+        url("Images/Logo.png") no-repeat center/cover;
+}
+
+/* Floating background shapes */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: float 8s infinite ease-in-out;
+}
+
+body::after {
+  bottom: 10%;
+  right: 10%;
+  animation-delay: 2s;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0px); }
+  50% { transform: translateY(-40px); }
+}
+
+/* 3D Card */
+.container {
+  width: 420px;
+  padding: 30px;
+  border-radius: 16px;
+
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255,255,255,0.2);
+
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.4),
+    inset 0 0 20px rgba(255,255,255,0.05);
+
+  transform: perspective(1000px);
+  transition: 0.4s;
+}
+
+/* 3D tilt effect */
+.container:hover {
+  transform: perspective(1000px) rotateX(5deg) rotateY(-5deg) scale(1.02);
+}
+
+h2 {
+  text-align: center;
+  color: #fff;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+}
+
+/* Inputs */
+.input-box {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.input-box input,
+.input-box textarea {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.input-box label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  color: rgba(255,255,255,0.7);
+  font-size: 13px;
+  pointer-events: none;
+  transition: 0.3s;
+}
+
+.input-box input:focus,
+.input-box textarea:focus {
+  background: rgba(255,255,255,0.3);
+  box-shadow: 0 0 10px rgba(255,255,255,0.4);
+}
+
+.input-box input:focus + label,
+.input-box textarea:focus + label,
+.input-box input:valid + label,
+.input-box textarea:valid + label {
+  top: -10px;
+  left: 8px;
+  font-size: 11px;
+  color: #fff;
+}
+
+/* File inputs */
+.file-box {
+  margin-bottom: 15px;
+  color: #fff;
+}
+
+.file-box input {
+  margin-top: 6px;
+}
+
+/* Button */
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #6a11cb, #2575fc);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow:
+    0 6px 15px rgba(0,0,0,0.4),
+    inset 0 -3px 6px rgba(0,0,0,0.3);
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    0 10px 25px rgba(0,0,0,0.5),
+    inset 0 -2px 6px rgba(0,0,0,0.4);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Preview */
+.preview {
+  margin-top: 15px;
+  text-align: center;
+}
+
+.preview video,
+.preview img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+}
+
+/* Popup Background */
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Popup Box */
+.popup-box {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+  width: 300px;
+  animation: scaleUp 0.3s ease;
+}
+
+.popup-box h3 {
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.popup-box button {
+  padding: 8px 20px;
+  border: none;
+  background: #2575fc;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@keyframes scaleUp {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Upload Video</h2>
+
+  <form action="UplodingVideos_Backend" method="post" enctype="multipart/form-data">
+
+    <div class="input-box">
+      <input type="text" name="title" required>
+      <label>Title</label>
+    </div>
+
+    <div class="input-box">
+      <textarea name="description" rows="3" required></textarea>
+      <label>Description</label>
+    </div>
+
+    <div class="file-box">
+      <label>Upload Video</label><br>
+      <input type="file" name="video" accept="video/*" onchange="previewVideo(event)">
+    </div>
+
+    <div class="file-box">
+      <label>Upload Image</label><br>
+      <input type="file" name="image" accept="image/*" onchange="previewImage(event)">
+    </div>
+
+    <div class="preview">
+      <video id="videoPreview" controls style="display:none;"></video>
+      <img id="imagePreview" style="display:none;">
+    </div>
+
+    <button type="submit">Upload</button>
+
+  </form>
+</div>
+
+<div id="popup" class="popup">
+  <div class="popup-box" id="popupBox">
+    <h3 id="popupMsg"></h3>
+    <button onclick="closePopup()">OK</button>
+  </div>
+</div>
+<script>
+function previewVideo(event) {
+  const file = event.target.files[0];
+  const video = document.getElementById("videoPreview");
+
+  if (file) {
+    video.src = URL.createObjectURL(file);
+    video.style.display = "block";
+  }
+}
+
+function previewImage(event) {
+  const file = event.target.files[0];
+  const img = document.getElementById("imagePreview");
+
+  if (file) {
+    img.src = URL.createObjectURL(file);
+    img.style.display = "block";
+  }
+}
+
+function getStatus() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("status");
+}
+
+window.onload = function() {
+    const status = getStatus();
+
+    if (status === "success") {
+        showPopup("✅ Video Uploaded Successfully!");
+    } else if (status === "fail") {
+        showPopup("❌ Video Upload Failed!");
+    }
+};
+
+function showPopup(message) {
+    document.getElementById("popupMsg").innerText = message;
+    document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup() {
+    document.getElementById("popup").style.display = "none";
+
+    // remove query param
+    window.history.replaceState({}, document.title, window.location.pathname);
+}
+</script>
+</script>
+
+</body>
+</html>

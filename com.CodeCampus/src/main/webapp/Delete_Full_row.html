@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Row</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+
+    /* 3D theme background with image */
+    background: 
+        radial-gradient(circle at top, rgba(102,126,234,0.85), rgba(43,45,66,0.95)),
+        url("Images/Logo.png") no-repeat center/cover;
+}
+
+        /* Floating shapes */
+        body::before,
+        body::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 8s infinite ease-in-out;
+        }
+
+        body::after {
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-40px); }
+        }
+
+        .container {
+            width: 400px;
+            padding: 30px;
+            border-radius: 16px;
+
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            box-shadow:
+                0 10px 40px rgba(0,0,0,0.4),
+                inset 0 0 20px rgba(255,255,255,0.05);
+
+            transform: perspective(1000px);
+            transition: 0.4s;
+
+            animation: slideDown 0.8s ease;
+        }
+
+        .container:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(-5deg) scale(1.02);
+        }
+
+        @keyframes slideDown {
+            from {opacity:0; transform:translateY(-40px);}
+            to {opacity:1; transform:translateY(0);}
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .warning {
+            text-align: center;
+            font-size: 13px;
+            color: #ffcccc;
+            margin-bottom: 10px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        label {
+            margin-bottom: 5px;
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+
+            background: rgba(255,255,255,0.2);
+            color: white;
+
+            transition: 0.3s;
+        }
+
+        input:focus {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 0 10px rgba(255,255,255,0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+
+            background: linear-gradient(145deg, #6a11cb, #2575fc);
+            color: white;
+            font-size: 16px;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 6px 15px rgba(0,0,0,0.4),
+                inset 0 -3px 6px rgba(0,0,0,0.3);
+
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow:
+                0 10px 25px rgba(0,0,0,0.5),
+                inset 0 -2px 6px rgba(0,0,0,0.4);
+        }
+        
+        /* 🔥 CENTER POPUP */
+.center-popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    padding:25px 40px;
+    border-radius:15px;
+    color: #6E1A37;
+    font-size:18px;
+    text-align:center;
+    z-index:1000;
+
+    background: #DB1A1A;
+    backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.6),
+        inset 0 0 20px rgba(255,255,255,0.1);
+
+    transition:0.4s;
+}
+
+.center-popup.show{
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.center-popup.success{
+    border:2px solid #00ff9d;
+}
+
+.center-popup.fail{
+    border:2px solid red;
+}
+    </style>
+</head>
+
+<body>
+
+<div id="centerPopup" class="center-popup"></div>
+<form id="deleteForm" action="Delete_Full_row_Backend" method="post">
+<div class="container">
+
+    <h2>🗑 Delete Full Data</h2>
+
+    <div class="warning">
+        ⚠ This action cannot be undone!
+    </div>
+
+    <div class="field">
+        <label>Admin name</label>
+        <input type="text" name="Name" id="name" placeholder="Enter full name">
+    </div>
+
+    <div class="field">
+        <label>Admin Password</label>
+        <input type="password" name="Password" id="email" placeholder="Enter password">
+    </div>
+
+    <button type="submit">Delete Account</button>
+
+</div>
+</form>
+
+<script>
+document.getElementById("deleteForm").addEventListener("submit", function(e){
+
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+
+    if(name === "" || email === "") {
+        alert("Please enter both Name and Password");
+        e.preventDefault();
+        return;
+    }
+
+    let confirmDelete = confirm("⚠ Are you sure you want to delete this data?");
+
+    if(!confirmDelete){
+        e.preventDefault();
+    }
+});
+
+window.onload = function(){
+
+    let params = new URLSearchParams(window.location.search);
+    let status = params.get("status");
+
+    let centerPopup = document.getElementById("centerPopup");
+
+    console.log("STATUS =", status);
+
+    if(status === "success"){
+        centerPopup.innerText = "✅ Data Deleted Successfully";
+        centerPopup.className = "center-popup success show";
+    }
+    else if(status === "notfound"){
+        centerPopup.innerText = "❌ Data Not Found";
+        centerPopup.className = "center-popup fail show";
+    }
+    else if(status === "fail"){
+        centerPopup.innerText = "❌ Failed to Delete";
+        centerPopup.className = "center-popup fail show";
+    }
+    else if(status === "unauthorized"){
+        centerPopup.innerText = "❌ Unauthorized Access";
+        centerPopup.className = "center-popup fail show";
+    }
+
+    if(status){
+        setTimeout(()=>{
+            centerPopup.style.transform = "translate(-150%,-50%) scale(0)";
+        },2000);
+
+        setTimeout(()=>{
+            centerPopup.style.transform = "translate(150%,-50%) scale(0)";
+        },3000);
+    }
+
+};
+</script>
+
+</body>
+</html>

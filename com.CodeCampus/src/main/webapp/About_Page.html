@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>About CodeCampus LMS</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: white;
+        overflow-x: hidden;
+    }
+
+    header {
+        text-align: center;
+        padding: 30px;
+        font-size: 35px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    .container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        padding: 20px;
+    }
+
+    .card {
+        width: 300px;
+        height: 250px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        padding: 20px;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        cursor: pointer;
+    }
+
+    .card:hover {
+        transform: rotateY(15deg) rotateX(10deg) scale(1.05);
+    }
+
+    .card h2 {
+        margin-bottom: 10px;
+        color: #00d4ff;
+    }
+
+    .card p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 16px;
+        background: rgba(0,0,0,0.3);
+        margin-top: 30px;
+    }
+
+    .highlight {
+        color: #00ffcc;
+        font-weight: bold;
+    }
+
+    /* Animation */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(50px);
+        transition: all 1s ease;
+    }
+
+    .fade-in.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>🚀 CodeCampus LMS</header>
+
+<div class="container">
+
+    <div class="card fade-in">
+        <h2>About Us</h2>
+        <p>
+            CodeCampus is an advanced Learning Management System started in 
+            <span class="highlight">January 2026</span>.  
+            We provide high-quality training in coding and IT-related skills 
+            to help students build successful careers in technology.
+        </p>
+    </div>
+
+    <div class="card fade-in">
+        <h2>Our Mission</h2>
+        <p>
+            Our mission is to empower students with practical coding skills 
+            and real-world IT knowledge. We focus on hands-on learning, 
+            projects, and industry-ready training.
+        </p>
+    </div>
+
+    <div class="card fade-in">
+        <h2>Courses Offered</h2>
+        <p>
+            We teach programming languages like Python, Java, HTML, CSS, 
+            JavaScript, and modern technologies like Web Development, 
+            Cloud Computing, and Software Engineering.
+        </p>
+    </div>
+
+    <div class="card fade-in">
+        <h2>Our Staff</h2>
+        <p>
+            Our teachers are highly qualified professionals with degrees 
+            in Computer Science and IT. They have strong industry experience 
+            and provide expert guidance to students.
+        </p>
+    </div>
+
+    <div class="card fade-in">
+        <h2>Developer</h2>
+        <p>
+            This LMS platform was developed by 
+            <span class="highlight">Shaik Majid Ali</span>, 
+            a passionate developer focused on creating modern and 
+            interactive learning systems.
+        </p>
+    </div>
+
+</div>
+
+<div class="footer">
+    © 2026 CodeCampus LMS | All Rights Reserved
+</div>
+
+<script>
+    // Fade-in animation on scroll
+    const cards = document.querySelectorAll('.fade-in');
+
+    function showCards() {
+        const triggerBottom = window.innerHeight * 0.85;
+
+        cards.forEach(card => {
+            const boxTop = card.getBoundingClientRect().top;
+
+            if (boxTop < triggerBottom) {
+                card.classList.add('show');
+            }
+        });
+    }
+
+    window.addEventListener('scroll', showCards);
+    showCards();
+</script>
+
+</body>
+</html>

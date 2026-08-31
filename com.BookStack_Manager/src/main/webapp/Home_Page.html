@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookStack Manager – Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────── */
+    :root {
+      --cream:   #F4F7FB;
+      --warm1:   #EAF0F8;
+      --warm2:   #D6E4F4;
+      --amber:   #3A7BD5;
+      --amber2:  #2560B8;
+      --brown:   #1E3A5F;
+      --brown2:  #0D2340;
+      --teal:    #2A9D8F;
+      --teal2:   #1A6B61;
+      --rose:    #5B8FD6;
+      --rose2:   #3A6BB5;
+      --text:    #0D2340;
+      --muted:   #4A6A8A;
+      --card-bg: rgba(255,255,255,0.88);
+      --shadow1: 0 4px 24px rgba(30,58,95,0.10);
+      --shadow2: 0 12px 48px rgba(30,58,95,0.14);
+      --shadow3: 0 24px 80px rgba(30,58,95,0.18);
+    }
+
+    /* ─── Reset ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── Animated background ───────────────────────────── */
+    .bg-wrap {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, #F4F7FB 0%, #EAF0F8 40%, #DDE8F5 70%, #EEF3FA 100%);
+      overflow: hidden;
+    }
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: blobDrift 18s ease-in-out infinite alternate;
+    }
+    .bg-blob:nth-child(1) { width: 600px; height: 600px; background: radial-gradient(circle, #3A7BD550, #3A7BD520); top: -150px; left: -100px; animation-delay: 0s; }
+    .bg-blob:nth-child(2) { width: 500px; height: 500px; background: radial-gradient(circle, #2A9D8F30, #2A9D8F10); top: 40%; right: -120px; animation-delay: -5s; }
+    .bg-blob:nth-child(3) { width: 400px; height: 400px; background: radial-gradient(circle, #5B8FD625, #5B8FD608); bottom: -100px; left: 30%; animation-delay: -10s; }
+    .bg-blob:nth-child(4) { width: 350px; height: 350px; background: radial-gradient(circle, #3A7BD530, #3A7BD510); top: 20%; left: 50%; animation-delay: -3s; }
+    @keyframes blobDrift {
+      0%   { transform: translate(0,0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    /* ─── Floating book particles ───────────────────────── */
+    .particle {
+      position: fixed;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatUp 12s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+      10%  { opacity: 0.3; }
+      80%  { opacity: 0.15; }
+      100% { opacity: 0; transform: translateY(-10vh) rotate(360deg); }
+    }
+
+    /* ─── Layout wrapper ────────────────────────────────── */
+    .page { position: relative; z-index: 1; }
+
+    /* ─── NAV ───────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0 5%;
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(244,247,251,0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(58,123,213,0.18);
+      box-shadow: 0 2px 24px rgba(30,58,95,0.07);
+      animation: slideDown 0.7s ease both;
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700; color: var(--brown2);
+      text-decoration: none;
+    }
+    .nav-logo .icon-wrap {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber), var(--amber2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(58,123,213,0.35);
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+    @keyframes logoPulse {
+      0%,100% { box-shadow: 0 4px 12px rgba(58,123,213,0.35); }
+      50%      { box-shadow: 0 6px 24px rgba(58,123,213,0.60); }
+    }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.95rem; font-weight: 500;
+      position: relative; padding-bottom: 3px;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--amber);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--brown2); }
+    .nav-links a:hover::after { width: 100%; }
+    .btn-nav {
+      padding: 9px 22px; border-radius: 24px;
+      background: linear-gradient(135deg, var(--amber), var(--amber2));
+      color: #fff; font-weight: 600; font-size: 0.9rem;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(58,123,213,0.30);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-nav:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(58,123,213,0.45);
+    }
+
+    /* ─── HERO ──────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 5% 60px;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+    .hero-text { flex: 1; min-width: 300px; max-width: 580px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 16px; border-radius: 20px;
+      background: rgba(58,123,213,0.12); border: 1px solid rgba(58,123,213,0.28);
+      color: var(--amber2); font-size: 0.82rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      animation: fadeInUp 0.8s 0.2s both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 5vw, 4.2rem);
+      font-weight: 900; line-height: 1.12;
+      color: var(--brown2);
+      margin-bottom: 1.2rem;
+      animation: fadeInUp 0.8s 0.35s both;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--amber), var(--teal));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.1rem; line-height: 1.7; color: var(--muted);
+      max-width: 460px; margin-bottom: 2.4rem;
+      animation: fadeInUp 0.8s 0.5s both;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeInUp 0.8s 0.65s both;
+    }
+    .btn-primary {
+      padding: 14px 32px; border-radius: 30px;
+      background: linear-gradient(135deg, var(--amber), var(--amber2));
+      color: #fff; font-weight: 700; font-size: 1rem;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(58,123,213,0.35),
+                  0 0 0 0 rgba(58,123,213,0.25);
+      transition: transform 0.25s, box-shadow 0.25s;
+      animation: ripplePulse 2.5s ease-in-out infinite 1.5s;
+    }
+    @keyframes ripplePulse {
+      0%,100% { box-shadow: 0 6px 24px rgba(58,123,213,0.35), 0 0 0 0 rgba(58,123,213,0.25); }
+      50%      { box-shadow: 0 6px 24px rgba(58,123,213,0.35), 0 0 0 12px rgba(58,123,213,0); }
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 36px rgba(58,123,213,0.45);
+    }
+    .btn-outline {
+      padding: 14px 32px; border-radius: 30px;
+      background: transparent;
+      color: var(--brown); font-weight: 600; font-size: 1rem;
+      text-decoration: none;
+      border: 2px solid rgba(30,58,95,0.25);
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+    }
+    .btn-outline:hover {
+      border-color: var(--amber); background: rgba(58,123,213,0.07);
+      transform: translateY(-3px);
+    }
+
+    /* ─── HERO 3D BOOK STACK ────────────────────────────── */
+    .hero-visual {
+      flex: 1; min-width: 280px; max-width: 460px;
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeInRight 1s 0.4s both;
+    }
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(60px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .book-scene {
+      width: 300px; height: 360px;
+      position: relative;
+      perspective: 1000px;
+    }
+    .book {
+      position: absolute;
+      width: 180px; height: 240px;
+      border-radius: 4px 14px 14px 4px;
+      transform-style: preserve-3d;
+      animation: bookFloat 4s ease-in-out infinite;
+      cursor: pointer;
+      transition: filter 0.3s;
+    }
+    .book:hover { filter: brightness(1.08) drop-shadow(0 20px 40px rgba(0,0,0,0.20)); }
+    .book-face {
+      position: absolute; inset: 0;
+      border-radius: 4px 14px 14px 4px;
+      display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: flex-end;
+      padding: 16px;
+      backface-visibility: hidden;
+    }
+    .book-spine {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 18px;
+      border-radius: 4px 0 0 4px;
+      backface-visibility: hidden;
+    }
+    .book-title { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.85rem; color: #fff; line-height: 1.3; text-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+    .book-author { font-size: 0.68rem; color: rgba(255,255,255,0.75); margin-top: 4px; }
+    /* Book 1 – blue */
+    .book1 {
+      top: 20px; left: 60px; z-index: 4;
+      transform: rotateY(-15deg) rotateX(5deg);
+      animation-delay: 0s;
+    }
+    .book1 .book-face  { background: linear-gradient(160deg, #6BAED6, #2560B8); box-shadow: 4px 8px 30px rgba(37,96,184,0.40), 0 20px 60px rgba(30,58,95,0.22); }
+    .book1 .book-spine { background: #1A4A96; }
+    /* Book 2 – teal */
+    .book2 {
+      top: 80px; left: 110px; z-index: 3;
+      transform: rotateY(-8deg) rotateX(3deg);
+      animation-delay: -1.3s;
+    }
+    .book2 .book-face  { background: linear-gradient(160deg, #4DBFB5, #1A6B61); box-shadow: 4px 8px 30px rgba(42,157,143,0.38), 0 20px 60px rgba(26,107,97,0.18); }
+    .book2 .book-spine { background: #114D47; }
+    /* Book 3 – indigo */
+    .book3 {
+      top: 140px; left: 20px; z-index: 2;
+      transform: rotateY(-20deg) rotateX(7deg);
+      animation-delay: -2.6s;
+    }
+    .book3 .book-face  { background: linear-gradient(160deg, #7B9FD4, #3A6BB5); box-shadow: 4px 8px 30px rgba(91,143,214,0.38), 0 20px 60px rgba(58,107,181,0.18); }
+    .book3 .book-spine { background: #2A509A; }
+    /* Decorative ring */
+    .scene-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(58,123,213,0.22);
+      animation: ringExpand 4s ease-in-out infinite;
+    }
+    .ring1 { width: 280px; height: 280px; top: 40px; left: 10px; animation-delay: 0s; }
+    .ring2 { width: 220px; height: 220px; top: 70px; left: 40px; animation-delay: -2s; border-color: rgba(42,157,143,0.18); }
+    @keyframes ringExpand {
+      0%,100% { transform: scale(1); opacity: 0.5; }
+      50%      { transform: scale(1.06); opacity: 0.9; }
+    }
+    @keyframes bookFloat {
+      0%,100% { transform: rotateY(-15deg) rotateX(5deg) translateY(0); }
+      50%      { transform: rotateY(-15deg) rotateX(5deg) translateY(-12px); }
+    }
+
+    /* ─── STATS STRIP ───────────────────────────────────── */
+    .stats-strip {
+      padding: 30px 5%;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem;
+      background: rgba(255,255,255,0.60);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(58,123,213,0.12);
+      border-bottom: 1px solid rgba(58,123,213,0.12);
+    }
+    .stat-item {
+      text-align: center; padding: 0 2rem;
+      border-right: 1px solid rgba(58,123,213,0.18);
+      opacity: 0;
+      animation: fadeInUp 0.6s ease both;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--amber), var(--teal));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+    /* ─── SECTION COMMONS ───────────────────────────────── */
+    section { padding: 90px 5%; }
+    .section-header { text-align: center; margin-bottom: 3.5rem; }
+    .section-tag {
+      display: inline-block;
+      padding: 5px 14px; border-radius: 16px;
+      background: rgba(58,123,213,0.10); color: var(--amber2);
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800; color: var(--brown2); line-height: 1.2;
+    }
+    .section-sub { font-size: 1rem; color: var(--muted); max-width: 520px; margin: 0.8rem auto 0; line-height: 1.65; }
+
+    /* ─── FEATURES ──────────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.8rem;
+    }
+    .feature-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 2rem 1.8rem;
+      border: 1px solid rgba(58,123,213,0.12);
+      box-shadow: var(--shadow1);
+      position: relative; overflow: hidden;
+      transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), box-shadow 0.35s;
+      opacity: 0;
+      animation: cardReveal 0.7s ease both;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(58,123,213,0.05), rgba(42,157,143,0.03));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-8px) scale(1.015); box-shadow: var(--shadow3); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card::after {
+      content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+      width: 3px; border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, var(--amber), var(--teal));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover::after { opacity: 1; }
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .feat-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; margin-bottom: 1.2rem;
+      position: relative;
+    }
+    .feat-icon::after {
+      content: ''; position: absolute; inset: -4px;
+      border-radius: 20px;
+      background: inherit; opacity: 0.2;
+      filter: blur(8px);
+    }
+    .icon-amber { background: linear-gradient(135deg, #A8C8F0, #3A7BD5); box-shadow: 0 6px 20px rgba(58,123,213,0.30); }
+    .icon-teal  { background: linear-gradient(135deg, #A0E5E0, #2A9D8F); box-shadow: 0 6px 20px rgba(42,157,143,0.30); }
+    .icon-rose  { background: linear-gradient(135deg, #B0C8EE, #5B8FD6); box-shadow: 0 6px 20px rgba(91,143,214,0.30); }
+    .icon-brown { background: linear-gradient(135deg, #B8D0E8, #2560B8); box-shadow: 0 6px 20px rgba(37,96,184,0.30); }
+    .feat-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--brown2); margin-bottom: 0.6rem; }
+    .feat-desc  { font-size: 0.92rem; color: var(--muted); line-height: 1.65; }
+
+    /* ─── HOW IT WORKS ──────────────────────────────────── */
+    .how-wrap {
+      background: rgba(255,255,255,0.50);
+      border-radius: 32px;
+      padding: 3.5rem;
+      box-shadow: var(--shadow2);
+      border: 1px solid rgba(58,123,213,0.12);
+    }
+    .steps-track {
+      display: flex; align-items: flex-start; gap: 0;
+      position: relative;
+    }
+    .steps-track::before {
+      content: ''; position: absolute;
+      top: 32px; left: calc(16.5% + 32px); right: calc(16.5% + 32px);
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), var(--teal), var(--rose));
+      border-radius: 2px;
+      z-index: 0;
+    }
+    .step {
+      flex: 1; text-align: center; padding: 0 1rem;
+      position: relative; z-index: 1;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease both;
+    }
+    .step-bubble {
+      width: 64px; height: 64px; border-radius: 50%;
+      margin: 0 auto 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 900; color: #fff;
+      position: relative;
+      transition: transform 0.3s;
+    }
+    .step:hover .step-bubble { transform: scale(1.12) rotate(-5deg); }
+    .step-bubble::after {
+      content: ''; position: absolute; inset: -5px;
+      border-radius: 50%; border: 2px solid currentColor;
+      opacity: 0.35; animation: bubblePing 2s ease-in-out infinite;
+    }
+    @keyframes bubblePing {
+      0%,100% { transform: scale(1); opacity: 0.35; }
+      50%      { transform: scale(1.18); opacity: 0; }
+    }
+    .sb1 { background: linear-gradient(135deg, #6BAED6, #2560B8); color: var(--amber); box-shadow: 0 8px 24px rgba(58,123,213,0.35); }
+    .sb2 { background: linear-gradient(135deg, #4DBFB5, #1A6B61); color: var(--teal); box-shadow: 0 8px 24px rgba(42,157,143,0.35); }
+    .sb3 { background: linear-gradient(135deg, #7B9FD4, #3A6BB5); color: var(--rose); box-shadow: 0 8px 24px rgba(91,143,214,0.35); }
+    .sb4 { background: linear-gradient(135deg, #5BA4CF, #1E3A5F); color: #1E3A5F; box-shadow: 0 8px 24px rgba(30,58,95,0.30); }
+    .step-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--brown2); margin-bottom: 0.4rem; }
+    .step-desc  { font-size: 0.85rem; color: var(--muted); line-height: 1.55; }
+
+    /* ─── CATEGORIES ────────────────────────────────────── */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.2rem;
+    }
+    .cat-card {
+      background: var(--card-bg);
+      border-radius: 18px; padding: 1.8rem 1rem;
+      text-align: center;
+      border: 1px solid rgba(58,123,213,0.10);
+      box-shadow: var(--shadow1);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(.22,.68,0,1.2), box-shadow 0.3s;
+      opacity: 0; animation: cardReveal 0.6s ease both;
+    }
+    .cat-card:hover {
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: var(--shadow3);
+    }
+    .cat-emoji { font-size: 2.2rem; display: block; margin-bottom: 0.7rem; }
+    .cat-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--brown2); }
+    .cat-count { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    /* ─── TESTIMONIALS ──────────────────────────────────── */
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.8rem;
+    }
+    .testi-card {
+      background: var(--card-bg); border-radius: 22px;
+      padding: 2rem; position: relative;
+      border: 1px solid rgba(58,123,213,0.12);
+      box-shadow: var(--shadow1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      opacity: 0; animation: cardReveal 0.7s ease both;
+    }
+    .testi-card:hover { transform: translateY(-6px); box-shadow: var(--shadow3); }
+    .testi-card::before {
+      content: '"';
+      position: absolute; top: 14px; right: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem; line-height: 1; color: rgba(58,123,213,0.16);
+      font-weight: 900;
+    }
+    .testi-stars { color: var(--amber); font-size: 1rem; margin-bottom: 0.8rem; }
+    .testi-text { font-size: 0.93rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 700; color: #fff;
+    }
+    .av1 { background: linear-gradient(135deg, #6BAED6, #2560B8); }
+    .av2 { background: linear-gradient(135deg, #4DBFB5, #1A6B61); }
+    .av3 { background: linear-gradient(135deg, #7B9FD4, #3A6BB5); }
+    .testi-name { font-weight: 700; font-size: 0.88rem; color: var(--brown2); }
+    .testi-role { font-size: 0.78rem; color: var(--muted); }
+
+    /* ─── CTA SECTION ───────────────────────────────────── */
+    .cta-section {
+      margin: 0 5% 80px;
+      border-radius: 36px;
+      padding: 5rem 3rem;
+      text-align: center;
+      background: linear-gradient(135deg, #0D2340 0%, #1E3A5F 50%, #0F2A4A 100%);
+      position: relative; overflow: hidden;
+      box-shadow: 0 30px 90px rgba(13,35,64,0.30);
+    }
+    .cta-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.07)'/%3E%3C/svg%3E");
+    }
+    .cta-glow {
+      position: absolute; width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(58,123,213,0.28), transparent);
+      border-radius: 50%; top: -100px; left: -80px;
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+    .cta-glow2 {
+      position: absolute; width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(42,157,143,0.22), transparent);
+      border-radius: 50%; bottom: -80px; right: -60px;
+      animation: glowPulse 4s ease-in-out infinite reverse;
+    }
+    @keyframes glowPulse {
+      0%,100% { transform: scale(1); opacity: 0.7; }
+      50%      { transform: scale(1.15); opacity: 1; }
+    }
+    .cta-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      font-weight: 900; color: #fff; margin-bottom: 1rem;
+      position: relative; z-index: 1;
+    }
+    .cta-section p {
+      color: rgba(255,255,255,0.70); font-size: 1.05rem;
+      max-width: 480px; margin: 0 auto 2.2rem;
+      line-height: 1.6; position: relative; z-index: 1;
+    }
+    .cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; position: relative; z-index: 1; }
+    .btn-cta-primary {
+      padding: 15px 36px; border-radius: 30px;
+      background: linear-gradient(135deg, var(--amber), var(--amber2));
+      color: #fff; font-weight: 700; font-size: 1rem;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 8px 28px rgba(58,123,213,0.45);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .btn-cta-primary:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 40px rgba(58,123,213,0.55); }
+    .btn-cta-outline {
+      padding: 15px 36px; border-radius: 30px;
+      background: rgba(255,255,255,0.10);
+      color: #fff; font-weight: 600; font-size: 1rem;
+      text-decoration: none;
+      border: 2px solid rgba(255,255,255,0.30);
+      backdrop-filter: blur(6px);
+      transition: background 0.25s, transform 0.25s;
+    }
+    .btn-cta-outline:hover { background: rgba(255,255,255,0.20); transform: translateY(-3px); }
+
+    /* ─── FOOTER ────────────────────────────────────────── */
+    footer {
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(58,123,213,0.12);
+      padding: 50px 5% 30px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-brand p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin: 0.8rem 0 1.2rem; max-width: 260px; }
+    .footer-socials { display: flex; gap: 10px; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(58,123,213,0.10);
+      border: 1px solid rgba(58,123,213,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem; cursor: pointer; text-decoration: none;
+      transition: background 0.25s, transform 0.25s;
+    }
+    .social-btn:hover { background: rgba(58,123,213,0.22); transform: translateY(-3px); }
+    .footer-col h4 { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--brown2); margin-bottom: 1rem; }
+    .footer-col a { display: block; color: var(--muted); text-decoration: none; font-size: 0.88rem; margin-bottom: 0.55rem; transition: color 0.25s; }
+    .footer-col a:hover { color: var(--amber2); }
+    .footer-bottom {
+      border-top: 1px solid rgba(58,123,213,0.12);
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-bottom p { font-size: 0.82rem; color: var(--muted); }
+
+    /* ─── Scroll animation observer ────────────────────── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── FadeInUp utility ──────────────────────────────── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Scrollbar ─────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--warm1); }
+    ::-webkit-scrollbar-thumb { background: var(--amber); border-radius: 4px; }
+
+    /* ─── Responsive ────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero { flex-direction: column; text-align: center; }
+      .hero-sub { margin: 0 auto 2rem; }
+      .hero-btns { justify-content: center; }
+      .steps-track { flex-direction: column; gap: 2rem; align-items: center; }
+      .steps-track::before { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .how-wrap { padding: 2rem 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Animated Background ── -->
+<div class="bg-wrap" aria-hidden="true">
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+</div>
+
+<!-- ── Floating Particles ── -->
+<div id="particles" aria-hidden="true"></div>
+
+<!-- ── PAGE WRAPPER ── -->
+<div class="page">
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="icon-wrap">📚</div>
+      BookStack
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it Works</a>
+      <a href="#categories">Categories</a>
+      <a href="#reviews">Reviews</a>
+      <a href="Sing_In.html" class="btn-nav">Sign In</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-badge">📖 &nbsp; Your Personal Library</div>
+      <h1>Manage Every<br/><span>Book You Love</span></h1>
+      <p class="hero-sub">
+        Organize your reading life effortlessly. Track what you've read,
+        discover new titles, and build your dream library — all in one beautiful place.
+      </p>
+      <div class="hero-btns">
+        <a href="Sing_up.html" class="btn-primary">Get Started Free →</a>
+        <a href="#how" class="btn-outline">See How It Works</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="book-scene">
+        <div class="scene-ring ring1"></div>
+        <div class="scene-ring ring2"></div>
+        <div class="book book1">
+          <div class="book-spine"></div>
+          <div class="book-face">
+            <div class="book-title">The Great<br/>Adventure</div>
+            <div class="book-author">by J. Morgan</div>
+          </div>
+        </div>
+        <div class="book book2">
+          <div class="book-spine"></div>
+          <div class="book-face">
+            <div class="book-title">Ocean of<br/>Secrets</div>
+            <div class="book-author">by L. Waverly</div>
+          </div>
+        </div>
+        <div class="book book3">
+          <div class="book-spine"></div>
+          <div class="book-face">
+            <div class="book-title">Crimson<br/>Pages</div>
+            <div class="book-author">by A. Redfield</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS STRIP ── -->
+  <div class="stats-strip">
+    <div class="stat-item" style="animation-delay:0.1s">
+      <div class="stat-num" data-target="50000">0</div>
+      <div class="stat-label">Books Tracked</div>
+    </div>
+    <div class="stat-item" style="animation-delay:0.25s">
+      <div class="stat-num" data-target="12000">0</div>
+      <div class="stat-label">Active Readers</div>
+    </div>
+    <div class="stat-item" style="animation-delay:0.4s">
+      <div class="stat-num" data-target="350">0</div>
+      <div class="stat-label">Categories</div>
+    </div>
+    <div class="stat-item" style="animation-delay:0.55s">
+      <div class="stat-num" data-target="98">0</div>
+      <div class="stat-label">% Satisfaction</div>
+    </div>
+  </div>
+
+  <!-- ── FEATURES ── -->
+  <section id="features">
+    <div class="section-header reveal">
+      <div class="section-tag">✨ Features</div>
+      <h2 class="section-title">Everything a Reader Needs</h2>
+      <p class="section-sub">Powerful tools to keep your reading life perfectly organized and always growing.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal" style="animation-delay:0.1s">
+        <div class="feat-icon icon-amber">📚</div>
+        <div class="feat-title">Smart Library</div>
+        <p class="feat-desc">Add books by scanning barcodes, searching ISBN, or browsing our catalog of millions of titles.</p>
+      </div>
+      <div class="feature-card reveal" style="animation-delay:0.2s">
+        <div class="feat-icon icon-teal">📊</div>
+        <div class="feat-title">Reading Stats</div>
+        <p class="feat-desc">Track pages read, time spent, yearly goals, and reading streaks with beautiful visual charts.</p>
+      </div>
+      <div class="feature-card reveal" style="animation-delay:0.3s">
+        <div class="feat-icon icon-rose">🔖</div>
+        <div class="feat-title">Custom Shelves</div>
+        <p class="feat-desc">Create shelves for "Want to Read", "Currently Reading", "Finished" and any custom categories.</p>
+      </div>
+      <div class="feature-card reveal" style="animation-delay:0.4s">
+        <div class="feat-icon icon-brown">🌟</div>
+        <div class="feat-title">Reviews & Ratings</div>
+        <p class="feat-desc">Write rich reviews, give star ratings, and share thoughts with the reading community.</p>
+      </div>
+      <div class="feature-card reveal" style="animation-delay:0.5s">
+        <div class="feat-icon icon-amber">🔍</div>
+        <div class="feat-title">Discovery Engine</div>
+        <p class="feat-desc">AI-powered recommendations based on your taste, reading history, and favorite genres.</p>
+      </div>
+      <div class="feature-card reveal" style="animation-delay:0.6s">
+        <div class="feat-icon icon-teal">👥</div>
+        <div class="feat-title">Reading Clubs</div>
+        <p class="feat-desc">Join or create book clubs, set group reading goals, and discuss chapters together.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section id="how" style="background: rgba(255,255,255,0.28);">
+    <div class="section-header reveal">
+      <div class="section-tag">🗺️ How It Works</div>
+      <h2 class="section-title">Up & Running in Minutes</h2>
+      <p class="section-sub">Four simple steps to build your perfect digital library.</p>
+    </div>
+    <div class="how-wrap reveal">
+      <div class="steps-track">
+        <div class="step" style="animation-delay:0.15s">
+          <div class="step-bubble sb1">1</div>
+          <div class="step-title">Create Account</div>
+          <p class="step-desc">Sign up free in seconds. No credit card required.</p>
+        </div>
+        <div class="step" style="animation-delay:0.3s">
+          <div class="step-bubble sb2">2</div>
+          <div class="step-title">Add Your Books</div>
+          <p class="step-desc">Scan, search, or import your existing collection.</p>
+        </div>
+        <div class="step" style="animation-delay:0.45s">
+          <div class="step-bubble sb3">3</div>
+          <div class="step-title">Organize & Track</div>
+          <p class="step-desc">Sort by shelves, tags, status, and reading dates.</p>
+        </div>
+        <div class="step" style="animation-delay:0.6s">
+          <div class="step-bubble sb4">4</div>
+          <div class="step-title">Discover & Grow</div>
+          <p class="step-desc">Get personalized picks and join the community.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CATEGORIES ── -->
+  <section id="categories">
+    <div class="section-header reveal">
+      <div class="section-tag">📂 Browse</div>
+      <h2 class="section-title">Explore by Category</h2>
+      <p class="section-sub">From timeless classics to the latest bestsellers — every genre covered.</p>
+    </div>
+    <div class="categories-grid">
+      <div class="cat-card reveal" style="animation-delay:0.05s"><span class="cat-emoji">🏆</span><div class="cat-name">Bestsellers</div><div class="cat-count">2,840 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.1s"><span class="cat-emoji">🚀</span><div class="cat-name">Sci-Fi</div><div class="cat-count">4,210 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.15s"><span class="cat-emoji">🧙</span><div class="cat-name">Fantasy</div><div class="cat-count">5,120 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.2s"><span class="cat-emoji">💘</span><div class="cat-name">Romance</div><div class="cat-count">3,890 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.25s"><span class="cat-emoji">🕵️</span><div class="cat-name">Mystery</div><div class="cat-count">2,650 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.3s"><span class="cat-emoji">📜</span><div class="cat-name">History</div><div class="cat-count">1,780 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.35s"><span class="cat-emoji">🧠</span><div class="cat-name">Self-Help</div><div class="cat-count">2,300 books</div></div>
+      <div class="cat-card reveal" style="animation-delay:0.4s"><span class="cat-emoji">🌍</span><div class="cat-name">Travel</div><div class="cat-count">890 books</div></div>
+    </div>
+  </section>
+
+  <!-- ── TESTIMONIALS ── -->
+  <section id="reviews" style="background: rgba(255,255,255,0.32);">
+    <div class="section-header reveal">
+      <div class="section-tag">💬 Readers Say</div>
+      <h2 class="section-title">Loved by Book Enthusiasts</h2>
+      <p class="section-sub">Join thousands of readers who made BookStack part of their daily ritual.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card reveal" style="animation-delay:0.1s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">BookStack completely transformed how I organize my reading. The shelf system is intuitive and the discovery feature found my new favorite author!</p>
+        <div class="testi-author">
+          <div class="testi-avatar av1">P</div>
+          <div>
+            <div class="testi-name">Priya Sharma</div>
+            <div class="testi-role">Avid Reader · 340 books</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="animation-delay:0.25s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">The reading stats are addictive! I love seeing my yearly progress chart. Finally hit my 52-books-a-year goal thanks to the streak tracking.</p>
+        <div class="testi-author">
+          <div class="testi-avatar av2">R</div>
+          <div>
+            <div class="testi-name">Rajan Mehta</div>
+            <div class="testi-role">Literature Teacher · 520 books</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="animation-delay:0.4s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">Our book club uses BookStack to coordinate. Shared shelves, discussion boards — it's everything we needed. The UI is just gorgeous too!</p>
+        <div class="testi-author">
+          <div class="testi-avatar av3">S</div>
+          <div>
+            <div class="testi-name">Sara Okonkwo</div>
+            <div class="testi-role">Book Club Host · 215 books</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <div class="cta-section">
+    <div class="cta-glow"></div>
+    <div class="cta-glow2"></div>
+    <h2>Start Your Reading Journey Today</h2>
+    <p>Join 12,000+ readers who trust BookStack to manage their literary world. Free forever, no credit card needed.</p>
+    <div class="cta-btns">
+      <a href="Sing_up.html" class="btn-cta-primary">Create Free Account</a>
+      <a href="Sing_In.html" class="btn-cta-outline">Sign In</a>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo" style="font-size:1.3rem;">
+          <div class="icon-wrap" style="width:32px;height:32px;font-size:1rem;">📚</div>
+          BookStack
+        </a>
+        <p>Your personal library manager. Organize, track, and discover books you'll love.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="#">🐦</a>
+          <a class="social-btn" href="#">📘</a>
+          <a class="social-btn" href="#">📸</a>
+          <a class="social-btn" href="#">💼</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#">Features</a>
+        <a href="#">Pricing</a>
+        <a href="#">Book Clubs</a>
+        <a href="#">API</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Blog</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Help Center</a>
+        <a href="#">Contact</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 BookStack Manager. All rights reserved.</p>
+      <p>Made with ❤️ for book lovers everywhere</p>
+    </div>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+/* ── Floating particles ── */
+(function(){
+  const emojis = ['📖','📚','🔖','✏️','📝','🌟','📕','📗','📘'];
+  const wrap = document.getElementById('particles');
+  for(let i = 0; i < 18; i++){
+    const el = document.createElement('div');
+    el.className = 'particle';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.animationDuration = (10 + Math.random()*14) + 's';
+    el.style.animationDelay = (Math.random()*12) + 's';
+    el.style.fontSize = (0.9 + Math.random()*1) + 'rem';
+    wrap.appendChild(el);
+  }
+})();
+
+/* ── Scroll reveal ── */
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  els.forEach(el => obs.observe(el));
+})();
+
+/* ── Stat counter animation ── */
+(function(){
+  const statEls = document.querySelectorAll('.stat-num[data-target]');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e => {
+      if(!e.isIntersecting) return;
+      const el = e.target;
+      const target = +el.dataset.target;
+      let current = 0;
+      const step = target / 60;
+      const tick = setInterval(()=>{
+        current = Math.min(current + step, target);
+        const formatted = current >= 1000
+          ? Math.floor(current).toLocaleString()
+          : Math.floor(current) + (target === 98 ? '%' : '+');
+        el.textContent = formatted;
+        if(current >= target) clearInterval(tick);
+      }, 25);
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  statEls.forEach(el => obs.observe(el));
+})();
+
+/* ── Staggered card animation delays via CSS ── */
+(function(){
+  document.querySelectorAll('.feature-card').forEach((c,i)=>{ c.style.animationDelay = (0.1+i*0.1)+'s'; });
+  document.querySelectorAll('.cat-card').forEach((c,i)=>{ c.style.animationDelay = (0.05+i*0.07)+'s'; });
+  document.querySelectorAll('.testi-card').forEach((c,i)=>{ c.style.animationDelay = (0.1+i*0.15)+'s'; });
+  document.querySelectorAll('.stat-item').forEach((c,i)=>{ c.style.animationDelay = (0.1+i*0.15)+'s'; });
+})();
+
+/* ── Navbar shadow on scroll ── */
+(function(){
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll',()=>{
+    if(window.scrollY > 30){
+      nav.style.boxShadow = '0 4px 32px rgba(30,58,95,0.14)';
+    } else {
+      nav.style.boxShadow = '0 2px 24px rgba(30,58,95,0.07)';
+    }
+  });
+})();
+
+/* ── Book tilt on hover ── */
+(function(){
+  document.querySelectorAll('.book').forEach(book=>{
+    book.addEventListener('mousemove', e=>{
+      const r = book.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      book.style.transform = `rotateY(${-15 + x*20}deg) rotateX(${5 - y*15}deg) scale(1.06)`;
+    });
+    book.addEventListener('mouseleave', ()=>{
+      book.style.transform = '';
+    });
+  });
+})();
+</script>
+</body>
+</html>

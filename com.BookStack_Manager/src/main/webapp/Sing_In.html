@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --c1:#1a3a60;
+  --c2:#2860a0;
+  --c3:#4a9eca;
+  --c4:#80c8e8;
+  --c5:#b8e4f5;
+  --l1:#6048a8;
+  --l2:#9478c8;
+  --l3:#c0ace8;
+  --mint:#3ec9a7;
+  --rose:#e05c7a;
+  --warn:#e0a030;
+  --text:#e0f0ff;
+  --text2:#98bcd8;
+  --text3:#6888a8;
+  --dark1:#0a1828;
+  --primary:#4a9eca;
+  --error:#e05c7a;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 20px;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ── BACKGROUND ── */
+.bg-img{position:fixed;inset:0;z-index:0;background:url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;}
+.bg-overlay{position:fixed;inset:0;z-index:1;background:linear-gradient(135deg,rgba(10,30,60,.75) 0%,rgba(20,50,90,.65) 50%,rgba(8,18,38,.72) 100%);}
+.bg-vignette{position:fixed;inset:0;z-index:2;background:radial-gradient(ellipse 90% 90% at 50% 50%,transparent 30%,rgba(5,12,25,.6) 100%);}
+
+/* ── PARTICLES ── */
+.particles{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;}
+.p{position:absolute;border-radius:50%;animation:prise linear infinite;opacity:0;}
+@keyframes prise{0%{transform:translateY(100vh);opacity:0;}8%{opacity:.75;}92%{opacity:.2;}100%{transform:translateY(-40px);opacity:0;}}
+
+/* ── BOKEH ── */
+.bokeh{position:fixed;border-radius:50%;border:2px solid;pointer-events:none;z-index:3;animation:bfloat ease-in-out infinite;}
+.bokeh1{width:200px;height:200px;top:8%;left:4%;border-color:rgba(74,158,202,.25);animation-duration:14s;}
+.bokeh2{width:130px;height:130px;top:68%;left:82%;border-color:rgba(126,200,227,.2);animation-duration:18s;animation-delay:-6s;}
+.bokeh3{width:80px;height:80px;top:30%;left:90%;border-color:rgba(184,228,245,.28);animation-duration:10s;animation-delay:-3s;}
+.bokeh4{width:55px;height:55px;top:82%;left:10%;border-color:rgba(110,95,168,.22);animation-duration:12s;animation-delay:-8s;}
+@keyframes bfloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(12px,-16px) scale(1.07);}66%{transform:translate(-10px,20px) scale(.93);}}
+
+.scanlines{position:fixed;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 4px,rgba(0,0,0,.008) 4px,rgba(0,0,0,.008) 8px);}
+
+/* ── 3D BOOK ── */
+.book-scene{position:fixed;left:4%;top:50%;transform:translateY(-50%);z-index:5;pointer-events:none;perspective:900px;animation:bbob 7s ease-in-out infinite;}
+@keyframes bbob{0%,100%{transform:translateY(-50%) translateY(0);}50%{transform:translateY(-50%) translateY(-18px);}}
+.book{width:110px;height:155px;position:relative;transform-style:preserve-3d;animation:brock 10s ease-in-out infinite;}
+@keyframes brock{0%,100%{transform:rotateY(25deg) rotateX(8deg);}50%{transform:rotateY(-15deg) rotateX(-4deg);}}
+.bface{position:absolute;}
+.bcover{
+  width:110px;height:155px;border-radius:3px 12px 12px 3px;
+  background:linear-gradient(145deg,rgba(26,58,96,.9),rgba(18,42,72,.95),rgba(12,28,50,.98));
+  border:1px solid rgba(74,158,202,.3);
+  transform:translateZ(16px);
+  box-shadow:0 20px 60px rgba(10,30,60,.7),0 0 40px rgba(74,158,202,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;
+}
+.bspine{width:32px;height:155px;background:linear-gradient(180deg,rgba(18,42,72,.95),rgba(8,20,40,.98));transform:rotateY(-90deg) translateZ(16px);transform-origin:left center;}
+.bback{width:110px;height:155px;border-radius:3px 12px 12px 3px;background:rgba(8,20,40,.95);transform:translateZ(-16px);}
+.b-title{color:rgba(184,228,245,.9);font-size:11px;font-weight:800;text-align:center;line-height:1.3;letter-spacing:.06em;}
+.b-lines{display:flex;flex-direction:column;gap:5px;width:80%;}
+.b-line{height:2px;border-radius:1px;background:rgba(74,158,202,.25);}
+.b-line:nth-child(2){width:75%;} .b-line:nth-child(3){width:55%;}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;top:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:12px;pointer-events:none;}
+.toast{display:flex;align-items:flex-start;gap:12px;background:rgba(10,24,48,.94);border:1px solid rgba(74,158,202,.28);border-radius:14px;padding:14px 18px;min-width:300px;max-width:360px;backdrop-filter:blur(20px);box-shadow:0 8px 32px rgba(0,0,0,.4);pointer-events:all;animation:toastin .4s cubic-bezier(.16,1,.3,1) both;border-left:4px solid transparent;position:relative;}
+.toast.success{border-left-color:#3ec9a7;} .toast.error{border-left-color:#e05c7a;} .toast.warning{border-left-color:#e0a030;}
+@keyframes toastin{from{opacity:0;transform:translateX(60px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastout{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(60px) scale(.95)}}
+.toast.hiding{animation:toastout .3s ease forwards;}
+.toast-icon{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;}
+.toast.success .toast-icon{background:rgba(62,201,167,.18);color:#3ec9a7;} .toast.error .toast-icon{background:rgba(224,92,122,.18);color:#e05c7a;} .toast.warning .toast-icon{background:rgba(224,160,48,.18);color:#e0a030;}
+.toast-body{flex:1;}
+.toast-title{font-size:.82rem;font-weight:700;margin-bottom:2px;}
+.toast.success .toast-title{color:#7eecd8;} .toast.error .toast-title{color:#f4a0b4;} .toast.warning .toast-title{color:#f5cc80;}
+.toast-msg{font-size:.75rem;color:rgba(184,228,245,.6);line-height:1.5;}
+.toast-close{position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:16px;color:rgba(255,255,255,.25);line-height:1;}
+.toast-close:hover{color:rgba(255,255,255,.6);}
+.toast-progress{position:absolute;bottom:0;left:0;height:3px;border-radius:0 0 14px 14px;animation:progdrain 4s linear forwards;}
+.toast.success .toast-progress{background:#3ec9a7;} .toast.error .toast-progress{background:#e05c7a;} .toast.warning .toast-progress{background:#e0a030;}
+@keyframes progdrain{from{width:100%}to{width:0%}}
+
+/* ── CARD ── */
+.card-wrap{position:relative;z-index:10;width:100%;max-width:460px;animation:cardin .8s cubic-bezier(.16,1,.3,1) both;}
+@keyframes cardin{from{opacity:0;transform:translateY(50px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.card{
+  background:rgba(10,24,48,.78);
+  border:1px solid rgba(74,158,202,.2);
+  border-radius:26px;padding:42px 44px;
+  backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);
+  box-shadow:
+    0 0 0 1px rgba(74,158,202,.08),
+    0 40px 80px rgba(0,0,0,.55),
+    0 0 70px rgba(30,58,96,.2),
+    inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;overflow:hidden;transform-style:preserve-3d;
+  transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s;
+}
+.card:hover{box-shadow:0 0 0 1px rgba(74,158,202,.18),0 60px 100px rgba(0,0,0,.6),0 0 90px rgba(74,158,202,.12),inset 0 1px 0 rgba(255,255,255,.07);}
+.card::before{content:'';position:absolute;top:0;left:-200%;width:200%;height:2px;background:linear-gradient(90deg,transparent,rgba(74,158,202,.4),rgba(184,228,245,.6),rgba(110,95,168,.35),transparent);animation:sweep 4s linear infinite;}
+@keyframes sweep{from{left:-200%}to{left:200%}}
+.card::after{content:'';position:absolute;inset:0;border-radius:26px;background:radial-gradient(ellipse 60% 28% at 50% 0%,rgba(74,158,202,.07),transparent 55%);pointer-events:none;}
+
+/* ── HEADER ── */
+.card-header{text-align:center;margin-bottom:32px;position:relative;z-index:1;}
+.header-icon{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(26,58,96,.9),rgba(74,158,202,.45));
+  border:1px solid rgba(126,200,227,.25);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;font-size:28px;
+  box-shadow:0 8px 32px rgba(74,158,202,.2);
+  animation:iconglow 4s ease infinite;
+}
+@keyframes iconglow{0%,100%{box-shadow:0 8px 32px rgba(74,158,202,.2);}50%{box-shadow:0 8px 48px rgba(74,158,202,.4),0 0 0 10px rgba(74,158,202,.05);}}
+.card-title{font-size:1.85rem;font-weight:800;color:var(--c5);letter-spacing:-.025em;}
+.card-subtitle{font-size:.88rem;color:var(--text3);margin-top:5px;}
+
+/* ── FORM ── */
+form{position:relative;z-index:1;}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;animation:fieldin .5s cubic-bezier(.16,1,.3,1) both;}
+@keyframes fieldin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+label{font-size:.74rem;font-weight:700;color:rgba(184,228,245,.45);letter-spacing:.05em;text-transform:uppercase;}
+
+.input-wrap{position:relative;}
+.input-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;color:rgba(74,158,202,.38);transition:color .25s;}
+.input-wrap:focus-within .input-icon{color:var(--c4);}
+
+input{
+  width:100%;padding:12px 14px 12px 38px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(74,158,202,.18);
+  border-radius:10px;color:var(--text);
+  font-family:'Inter',sans-serif;font-size:.9rem;
+  outline:none;
+  transition:border-color .25s,background .25s,box-shadow .25s;
+}
+input::placeholder{color:rgba(74,158,202,.28);}
+input:focus{border-color:rgba(74,158,202,.55);background:rgba(74,158,202,.06);box-shadow:0 0 0 3px rgba(74,158,202,.1);}
+input.invalid{border-color:rgba(224,92,122,.45);background:rgba(224,92,122,.04);}
+input.valid{border-color:rgba(62,201,167,.45);background:rgba(62,201,167,.04);}
+
+.field-msg{font-size:.72rem;font-weight:500;margin-top:3px;display:none;}
+.field-msg.show{display:block;}
+.field-msg.err{color:#f080a0;}
+
+.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:rgba(74,158,202,.35);padding:4px;transition:color .2s;line-height:1;}
+.pw-toggle:hover{color:var(--c4);}
+
+.forgot-wrap{text-align:right;margin-top:-10px;margin-bottom:20px;}
+.forgot-wrap a{font-size:.78rem;font-weight:600;color:var(--c4);text-decoration:none;border-bottom:1px solid rgba(74,158,202,.25);transition:border-color .2s;}
+.forgot-wrap a:hover{border-color:var(--c4);}
+
+/* ── BUTTON ── */
+.btn-submit{
+  width:100%;padding:14px;margin-top:4px;
+  border:1px solid rgba(126,200,227,.22);
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(22,52,90,.9),rgba(74,158,202,.6),rgba(22,52,90,.9));
+  background-size:200% 100%;
+  color:white;font-family:'Inter',sans-serif;
+  font-size:1rem;font-weight:700;letter-spacing:.03em;
+  cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(74,158,202,.2);
+  transition:transform .2s,box-shadow .2s;
+  animation:btnflow 4s linear infinite;
+}
+@keyframes btnflow{0%{background-position:0%50%}50%{background-position:100%50%}100%{background-position:0%50%}}
+.btn-submit::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:rgba(255,255,255,.1);transform:skewX(-20deg);transition:left .5s;}
+.btn-submit:hover::before{left:160%;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(74,158,202,.3);}
+.btn-submit:active{transform:translateY(0) scale(.99);}
+.btn-submit:disabled{opacity:.65;cursor:not-allowed;transform:none;}
+.btn-inner{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:1;}
+
+.form-footer{text-align:center;margin-top:22px;font-size:.83rem;color:var(--text3);position:relative;z-index:1;}
+.form-footer a{color:var(--c4);text-decoration:none;font-weight:700;border-bottom:1px solid rgba(74,158,202,.25);transition:border-color .2s;}
+.form-footer a:hover{border-color:var(--c4);}
+
+/* ── SUCCESS ── */
+.success-overlay{display:none;position:absolute;inset:0;border-radius:26px;background:rgba(8,18,38,.95);backdrop-filter:blur(20px);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:40px;}
+.success-overlay.show{display:flex;animation:fadein .4s ease;}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.success-icon{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,rgba(26,58,96,.9),rgba(74,158,202,.55));border:1px solid rgba(126,200,227,.25);display:flex;align-items:center;justify-content:center;font-size:34px;color:white;box-shadow:0 12px 40px rgba(74,158,202,.22);animation:pop .5s cubic-bezier(.16,1,.3,1) both;}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-size:1.4rem;font-weight:800;color:var(--c5);}
+.success-msg{font-size:.88rem;color:var(--text2);max-width:300px;line-height:1.65;}
+.success-btn{padding:11px 32px;border-radius:10px;border:1px solid rgba(126,200,227,.22);background:linear-gradient(135deg,rgba(26,58,96,.9),rgba(74,158,202,.5));color:white;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(74,158,202,.18);transition:transform .2s,box-shadow .2s;}
+.success-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(74,158,202,.3);}
+
+@media(max-width:520px){
+  .card{padding:28px 18px;} .book-scene{display:none;}
+  .toast-container{right:12px;left:12px;top:12px;} .toast{min-width:unset;max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="bg-img"></div>
+<div class="bg-overlay"></div>
+<div class="bg-vignette"></div>
+<div class="particles" id="particles"></div>
+<div class="bokeh bokeh1"></div><div class="bokeh bokeh2"></div>
+<div class="bokeh bokeh3"></div><div class="bokeh bokeh4"></div>
+<div class="scanlines"></div>
+
+<!-- 3D Book -->
+<div class="book-scene">
+  <div class="book">
+    <div class="bface bcover">
+      <div class="b-title">LIBRARY<br>PORTAL</div>
+      <div class="b-lines"><div class="b-line"></div><div class="b-line"></div><div class="b-line"></div></div>
+    </div>
+    <div class="bface bspine"></div>
+    <div class="bface bback"></div>
+  </div>
+</div>
+
+<!-- Card -->
+<div class="card-wrap">
+  <div class="card" id="mainCard">
+
+    <div class="success-overlay" id="successOverlay">
+      <div class="success-icon">👋</div>
+      <div class="success-title">Welcome Back!</div>
+      <div class="success-msg" id="successMsg">You have signed in successfully. Redirecting to your dashboard...</div>
+      <button class="success-btn" onclick="window.location.href='dashboard.html'">Go to Dashboard →</button>
+    </div>
+
+    <div class="card-header">
+      <div class="header-icon">🔐</div>
+      <div class="card-title">Welcome Back</div>
+      <div class="card-subtitle">Sign in to your Library Portal account</div>
+    </div>
+
+   <form id="signinForm" action="Sign_In_Backend" method="post">
+
+      <div class="field" style="animation-delay:.05s">
+        <label>Email or Username</label>
+        <div class="input-wrap"><span class="input-icon">✉</span><input type="text" name="email_or_username" id="email_or_username" placeholder="jane@example.com" autocomplete="username"></div>
+        <div class="field-msg err" id="email_msg">Please enter your email or username.</div>
+      </div>
+
+      <div class="field" style="animation-delay:.12s">
+        <label>Password</label>
+        <div class="input-wrap"><span class="input-icon">🔑</span><input type="password" name="password" id="password" placeholder="Enter your password" autocomplete="current-password"><button type="button" class="pw-toggle" id="pwToggle">👁</button></div>
+        <div class="field-msg err" id="password_msg">Please enter your password.</div>
+      </div>
+
+      <div class="forgot-wrap"><a href="Forgot_Password.html">Forgot Password?</a></div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <div class="btn-inner"><span id="btnText">Sign In</span><span id="btnArrow">→</span></div>
+      </button>
+    </form>
+
+    <div class="form-footer">New to the Library? <a href="Sing_up.html">Create an account</a></div>
+  </div>
+</div>
+
+<script>
+/* ================= PARTICLES ================= */
+const pc = document.getElementById('particles');
+const colors = ['#2860a0','#4a9eca','#80c8e8','#b8e4f5','#9478c8','rgba(255,255,255,.45)'];
+
+for(let i=0;i<55;i++){
+  const p=document.createElement('div');
+  p.className='p';
+
+  const size=1+Math.random()*2.5;
+  const color=colors[Math.floor(Math.random()*colors.length)];
+
+  Object.assign(p.style,{
+    left:Math.random()*100+'vw',
+    width:size+'px',
+    height:size+'px',
+    background:color,
+    boxShadow:`0 0 5px ${color}`,
+    animationDuration:(10+Math.random()*16)+'s',
+    animationDelay:(-Math.random()*20)+'s'
+  });
+
+  pc.appendChild(p);
+}
+
+/* ================= TOAST ================= */
+function showToast(type,title,message){
+  const container=document.getElementById('toastContainer');
+
+  const icons={
+    success:'✓',
+    error:'✕',
+    warning:'⚠'
+  };
+
+  const toast=document.createElement('div');
+  toast.className=`toast ${type}`;
+
+  toast.innerHTML=`
+    <div class="toast-icon">${icons[type] || 'i'}</div>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${message}</div>
+    </div>
+  `;
+
+  container.appendChild(toast);
+
+  setTimeout(()=>{
+    toast.classList.add('hiding');
+    setTimeout(()=>toast.remove(),300);
+  },4000);
+}
+
+/* ================= PASSWORD TOGGLE ================= */
+document.getElementById('pwToggle').onclick = () => {
+  const p = document.getElementById('password');
+  p.type = (p.type === 'password') ? 'text' : 'password';
+};
+
+/* ================= FORM VALIDATION ONLY ================= */
+document.getElementById('signinForm').addEventListener('submit', function(e){
+
+  const email = document.getElementById('email_or_username').value.trim();
+  const password = document.getElementById('password').value.trim();
+
+  let valid = true;
+
+  if(!email){
+    showToast('error','Email/Username Missing','Please enter email or username');
+    valid = false;
+  }
+
+  if(!password){
+    showToast('error','Password Missing','Please enter password');
+    valid = false;
+  }
+
+  if(!valid){
+    e.preventDefault(); // stop submit
+  } else {
+    // show loading toast (optional)
+    showToast('success','Processing','Signing you in...');
+  }
+});
+</script>
+</body>
+</html>

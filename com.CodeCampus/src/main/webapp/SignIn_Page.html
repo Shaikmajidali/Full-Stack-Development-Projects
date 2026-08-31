@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign In</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif;}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(rgba(10,10,30,0.85),rgba(10,10,30,0.95)),
+    url("Images/Logo.png") no-repeat center/cover;
+}
+
+/* CARD */
+.container{
+  width:380px;
+  padding:30px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(20px);
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,0.2);
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+  transition:0.4s;
+}
+.container:hover{transform:scale(1.03);}
+
+h2{text-align:center;color:#00e5ff;margin-bottom:25px;}
+
+.input-box{position:relative;margin-bottom:20px;}
+.input-box input{
+  width:100%;padding:12px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.1);color:white;transition:0.3s;
+}
+.input-box label{
+  position:absolute;left:12px;top:-10px;
+  background:rgba(10,10,30,0.9);padding:2px 8px;
+  font-size:13px;font-weight:bold;color:#00e5ff;
+}
+.input-box input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff;outline:none;}
+.error{border-color:red !important;box-shadow:0 0 8px red;}
+
+button.main-btn{
+  width:100%;padding:12px;border:none;border-radius:10px;
+  background:linear-gradient(45deg,#00e5ff,#007bff);
+  color:white;font-size:16px;cursor:pointer;transition:0.3s;
+}
+button.main-btn:hover{transform:scale(1.05);box-shadow:0 0 15px #00e5ff;}
+
+.forgot-link{
+  display:block;text-align:right;margin-top:10px;
+  color:#00e5ff;font-size:13px;cursor:pointer;
+  text-decoration:underline;opacity:0.8;
+}
+.forgot-link:hover{opacity:1;}
+
+.message{text-align:center;margin-top:10px;font-size:14px;}
+
+/* ===== POPUP OVERLAY ===== */
+#popupOverlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:9999;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+#popupOverlay.show{opacity:1;pointer-events:all;}
+
+/* 3D POP CARD */
+#popupCard{
+  width:320px;
+  background:linear-gradient(145deg,rgba(20,20,50,0.98),rgba(10,10,35,0.98));
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.15);
+  padding:30px 28px 24px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+
+  /* 3D depth */
+  box-shadow:
+    0 2px 0 rgba(255,255,255,0.08) inset,
+    0 -2px 0 rgba(0,0,0,0.5) inset,
+    0 25px 60px rgba(0,0,0,0.8),
+    0 8px 20px rgba(0,0,0,0.5);
+
+  transform:scale(0.6) translateY(40px) rotateX(15deg);
+  transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+  opacity:0;
+  perspective:800px;
+}
+#popupOverlay.show #popupCard{
+  transform:scale(1) translateY(0) rotateX(0deg);
+  opacity:1;
+}
+
+/* shimmer line at top */
+#popupCard::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  border-radius:20px 20px 0 0;
+}
+.popup-error #popupCard::before{background:linear-gradient(90deg,#ff4444,#ff8800,#ff4444);}
+.popup-warning #popupCard::before{background:linear-gradient(90deg,#ffaa00,#ffdd00,#ffaa00);}
+.popup-success #popupCard::before{background:linear-gradient(90deg,#00e5ff,#007bff,#00e5ff);}
+
+/* icon circle */
+.popup-icon{
+  width:64px;height:64px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+  font-size:28px;
+  position:relative;
+}
+.popup-error .popup-icon{background:rgba(255,68,68,0.18);box-shadow:0 0 0 8px rgba(255,68,68,0.08);}
+.popup-warning .popup-icon{background:rgba(255,170,0,0.18);box-shadow:0 0 0 8px rgba(255,170,0,0.08);}
+.popup-success .popup-icon{background:rgba(0,229,255,0.18);box-shadow:0 0 0 8px rgba(0,229,255,0.08);}
+
+/* pulse ring animation */
+@keyframes pulseRing{
+  0%{box-shadow:0 0 0 0 rgba(255,68,68,0.4);}
+  70%{box-shadow:0 0 0 20px rgba(255,68,68,0);}
+  100%{box-shadow:0 0 0 0 rgba(255,68,68,0);}
+}
+.popup-error .popup-icon{animation:pulseRing 1.5s ease-out 0.4s 2;}
+
+@keyframes pulseRingW{
+  0%{box-shadow:0 0 0 0 rgba(255,170,0,0.4);}
+  70%{box-shadow:0 0 0 20px rgba(255,170,0,0);}
+  100%{box-shadow:0 0 0 0 rgba(255,170,0,0);}
+}
+.popup-warning .popup-icon{animation:pulseRingW 1.5s ease-out 0.4s 2;}
+
+.popup-title{
+  font-size:20px;font-weight:700;margin-bottom:8px;
+  letter-spacing:0.3px;
+}
+.popup-error .popup-title{color:#ff6666;}
+.popup-warning .popup-title{color:#ffcc44;}
+.popup-success .popup-title{color:#00e5ff;}
+
+.popup-msg{
+  font-size:14px;color:rgba(255,255,255,0.7);
+  line-height:1.6;margin-bottom:20px;
+}
+
+/* close button */
+.popup-close-btn{
+  padding:10px 28px;border:none;border-radius:30px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  transition:transform 0.2s, box-shadow 0.2s;
+  letter-spacing:0.5px;
+}
+.popup-error .popup-close-btn{
+  background:linear-gradient(45deg,#ff4444,#cc0000);
+  color:white;box-shadow:0 4px 14px rgba(255,68,68,0.4);
+}
+.popup-warning .popup-close-btn{
+  background:linear-gradient(45deg,#ffaa00,#cc7700);
+  color:white;box-shadow:0 4px 14px rgba(255,170,0,0.4);
+}
+.popup-success .popup-close-btn{
+  background:linear-gradient(45deg,#00e5ff,#007bff);
+  color:white;box-shadow:0 4px 14px rgba(0,229,255,0.4);
+}
+.popup-close-btn:hover{transform:scale(1.06);}
+.popup-close-btn:active{transform:scale(0.97);}
+
+/* auto progress bar */
+.popup-timer{
+  position:absolute;bottom:0;left:0;height:3px;
+  border-radius:0 0 20px 20px;
+  animation:timerBar 4s linear forwards;
+}
+.popup-error .popup-timer{background:linear-gradient(90deg,#ff4444,#ff8800);}
+.popup-warning .popup-timer{background:linear-gradient(90deg,#ffaa00,#ffdd00);}
+.popup-success .popup-timer{background:linear-gradient(90deg,#00e5ff,#007bff);}
+
+@keyframes timerBar{from{width:100%;}to{width:0%;}}
+
+/* shake on error popup appear */
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(8px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
+}
+.shake{animation:shake 0.5s ease 0.45s;}
+
+/* ===== FORGOT PASSWORD MODAL ===== */
+#forgotOverlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:9998;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+#forgotOverlay.show{opacity:1;pointer-events:all;}
+
+#forgotCard{
+  width:360px;
+  background:rgba(15,15,40,0.97);
+  border-radius:18px;
+  border:1px solid rgba(0,229,255,0.25);
+  padding:28px 26px;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,0.06) inset,
+    0 30px 70px rgba(0,0,0,0.8),
+    0 0 40px rgba(0,229,255,0.08);
+  transform:scale(0.7) translateY(30px);
+  transition:transform 0.4s cubic-bezier(0.34,1.5,0.64,1), opacity 0.3s;
+  opacity:0;
+}
+#forgotOverlay.show #forgotCard{transform:scale(1) translateY(0);opacity:1;}
+
+#forgotCard h3{color:#00e5ff;text-align:center;margin-bottom:6px;font-size:20px;}
+#forgotCard p{color:rgba(255,255,255,0.5);text-align:center;font-size:13px;margin-bottom:20px;}
+
+.forgot-input-box{position:relative;margin-bottom:18px;}
+.forgot-input-box input{
+  width:100%;padding:11px 12px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.2);
+  background:rgba(255,255,255,0.07);color:white;font-size:14px;
+  transition:0.3s;outline:none;
+}
+.forgot-input-box input:focus{border-color:#00e5ff;box-shadow:0 0 8px rgba(0,229,255,0.4);}
+.forgot-input-box label{
+  position:absolute;left:12px;top:-9px;
+  background:rgba(10,10,35,0.95);padding:1px 7px;
+  font-size:12px;font-weight:bold;color:#00e5ff;
+}
+
+.forgot-btns{display:flex;gap:10px;margin-top:6px;}
+.btn-cancel{
+  flex:1;padding:11px;border:1px solid rgba(255,255,255,0.2);
+  border-radius:8px;background:transparent;color:rgba(255,255,255,0.6);
+  cursor:pointer;font-size:14px;transition:0.3s;
+}
+.btn-cancel:hover{background:rgba(255,255,255,0.08);}
+.btn-reset{
+  flex:2;padding:11px;border:none;border-radius:8px;
+  background:linear-gradient(45deg,#00e5ff,#007bff);
+  color:white;font-size:14px;font-weight:600;cursor:pointer;transition:0.3s;
+}
+.btn-reset:hover{box-shadow:0 0 14px rgba(0,229,255,0.5);transform:scale(1.03);}
+
+#forgotMsg{
+  text-align:center;margin-top:12px;font-size:13px;min-height:18px;
+}
+</style>
+</head>
+<body>
+
+<!-- MAIN CARD -->
+<div class="container">
+  <h2>Sign In</h2>
+  <form id="signupForm" action="SignIn_Backend" method="get">
+
+    <div class="input-box">
+      <input type="email" name="Email_Name" id="email" required autocomplete="email">
+      <label>Email</label>
+    </div>
+
+    <div class="input-box">
+      <input type="password" name="Password" id="password" required>
+      <label>Password</label>
+    </div>
+
+    <button type="submit" class="main-btn">Sign In</button>
+
+    <span class="forgot-link" onclick="openForgot()">Forgot password?</span>
+    <div class="message" id="msg"></div>
+  </form>
+</div>
+
+
+<!-- ===== 3D ERROR POPUP ===== -->
+<div id="popupOverlay">
+  <div id="popupCard">
+    <div class="popup-icon" id="popupIcon"></div>
+    <div class="popup-title" id="popupTitle"></div>
+    <div class="popup-msg" id="popupMsg"></div>
+    <button class="popup-close-btn" onclick="closePopup()">OK, Got It</button>
+    <div class="popup-timer" id="popupTimer"></div>
+  </div>
+</div>
+
+
+<!-- ===== FORGOT PASSWORD MODAL ===== -->
+<div id="forgotOverlay">
+  <div id="forgotCard">
+    <h3>Reset Password</h3>
+    <p>Enter your name and registered email to receive a new password.</p>
+
+    <div class="forgot-input-box">
+      <input type="text" id="forgotName" placeholder=" " required>
+      <label>Full Name</label>
+    </div>
+
+    <div class="forgot-input-box">
+      <input type="email" id="forgotEmail" placeholder=" " required>
+      <label>Email Address</label>
+    </div>
+
+    <div class="forgot-btns">
+      <button class="btn-cancel" onclick="closeForgot()">Cancel</button>
+      <button class="btn-reset" onclick="submitForgot()">Send New Password</button>
+    </div>
+
+    <div id="forgotMsg"></div>
+  </div>
+</div>
+
+
+<script>
+let popupTimer = null;
+
+/* ---- SHOW POPUP ---- */
+function showPopup(type, icon, title, message){
+  const overlay = document.getElementById("popupOverlay");
+  const card    = document.getElementById("popupCard");
+
+  overlay.className = "show popup-" + type;
+  card.className    = "";
+
+  document.getElementById("popupIcon").textContent  = icon;
+  document.getElementById("popupTitle").textContent = title;
+  document.getElementById("popupMsg").textContent   = message;
+
+  // restart timer bar by re-inserting element
+  const oldTimer = document.getElementById("popupTimer");
+  const newTimer = oldTimer.cloneNode(false);
+  newTimer.id = "popupTimer";
+  oldTimer.parentNode.replaceChild(newTimer, oldTimer);
+
+  // shake on error
+  if(type === "error"){
+    requestAnimationFrame(()=>{ card.classList.add("shake"); });
+  }
+
+  clearTimeout(popupTimer);
+  popupTimer = setTimeout(closePopup, 4000);
+}
+
+function closePopup(){
+  const overlay = document.getElementById("popupOverlay");
+  overlay.classList.remove("show");
+}
+
+/* ---- FORM SUBMIT ---- */
+document.getElementById("signupForm").addEventListener("submit", function(e){
+  const email    = document.getElementById("email");
+  const password = document.getElementById("password");
+
+  email.classList.remove("error");
+  password.classList.remove("error");
+
+  let valid = true;
+
+  if(email.value.trim() === ""){
+    email.classList.add("error");
+    valid = false;
+    showPopup("error","✉️","Email Required","Please enter a valid email address to continue.");
+    e.preventDefault(); return;
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailPattern.test(email.value.trim())){
+    email.classList.add("error");
+    valid = false;
+    showPopup("error","📧","Email Not Correct","The email format is invalid. Please check and try again.");
+    e.preventDefault(); return;
+  }
+
+  if(password.value.length < 6){
+    password.classList.add("error");
+    valid = false;
+    showPopup("warning","🔒","Wrong Password","Password must be at least 6 characters long.");
+    e.preventDefault(); return;
+  }
+
+  // If form passes client checks, let it submit.
+  // Server returns ?error=INVALID_PASSWORD / EMAIL_NOT_FOUND / ERROR
+});
+
+/* ---- CHECK SERVER ERROR PARAMS ---- */
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const err    = params.get("error");
+  if(err === "INVALID_PASSWORD"){
+    showPopup("error","🔒","Wrong Password","The password you entered is incorrect. Please try again.");
+  } else if(err === "EMAIL_NOT_FOUND"){
+    showPopup("error","📧","Email Not Correct","No account found with this email address.");
+  } else if(err === "ERROR"){
+    showPopup("error","⚠️","Sign In Failed","Something went wrong. Please try again later.");
+  }
+  // clean url
+  if(err){ history.replaceState(null,"",window.location.pathname); }
+})();
+
+
+/* ---- FORGOT PASSWORD ---- */
+function openForgot(){
+  document.getElementById("forgotOverlay").classList.add("show");
+  document.getElementById("forgotMsg").textContent = "";
+  document.getElementById("forgotName").value  = "";
+  document.getElementById("forgotEmail").value = "";
+}
+
+function closeForgot(){
+  document.getElementById("forgotOverlay").classList.remove("show");
+}
+
+function submitForgot(){
+  const name  = document.getElementById("forgotName").value.trim();
+  const email = document.getElementById("forgotEmail").value.trim();
+  const msg   = document.getElementById("forgotMsg");
+
+  if(!name || !email){
+    msg.style.color = "#ff6666";
+    msg.textContent = "⚠ Please fill in both fields.";
+    return;
+  }
+
+  const emailPat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailPat.test(email)){
+    msg.style.color = "#ff6666";
+    msg.textContent = "⚠ Please enter a valid email.";
+    return;
+  }
+
+  msg.style.color = "#00e5ff";
+  msg.textContent = "⏳ Sending...";
+
+  fetch("ForgotPassword_Backend?Name=" + encodeURIComponent(name) + "&Email=" + encodeURIComponent(email))
+    .then(r => r.json())
+    .then(data => {
+      if(data.status === "success"){
+        closeForgot();
+        showPopup("success","✅","Password Sent!","A new password has been sent to your registered email address.");
+      } else if(data.status === "not_found"){
+        msg.style.color = "#ff6666";
+        msg.textContent = "⚠ Name and email do not match any account.";
+      } else {
+        msg.style.color = "#ff6666";
+        msg.textContent = "⚠ Something went wrong. Please try again.";
+      }
+    })
+    .catch(()=>{
+      msg.style.color = "#ff6666";
+      msg.textContent = "⚠ Server error. Please try again.";
+    });
+}
+
+/* close overlay on background click */
+document.getElementById("popupOverlay").addEventListener("click", function(e){
+  if(e.target === this) closePopup();
+});
+document.getElementById("forgotOverlay").addEventListener("click", function(e){
+  if(e.target === this) closeForgot();
+});
+</script>
+</body>
+</html>

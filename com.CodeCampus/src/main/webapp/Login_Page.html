@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+
+    /* 3D theme background with image */
+    background: 
+        radial-gradient(circle at top, rgba(102,126,234,0.85), rgba(43,45,66,0.95)),
+        url("Images/Logo.png") no-repeat center/cover;
+}
+
+        /* Floating background shapes */
+        body::before,
+        body::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 8s infinite ease-in-out;
+        }
+
+        body::after {
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-40px); }
+        }
+
+        .container {
+            width: 400px;
+            padding: 30px;
+            border-radius: 16px;
+
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            box-shadow:
+                0 10px 40px rgba(0,0,0,0.4),
+                inset 0 0 20px rgba(255,255,255,0.05);
+
+            transform: perspective(1000px);
+            transition: 0.4s;
+
+            animation: slideIn 0.8s ease;
+        }
+
+        .container:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(-5deg) scale(1.02);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color:#fff;
+            letter-spacing: 1px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: rgba(255,255,255,0.8);
+            font-weight:bold;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+
+            background: rgba(255,255,255,0.2);
+            color: white;
+
+            transition: 0.3s;
+        }
+
+        input:focus {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 0 10px rgba(255,255,255,0.4);
+        }
+
+        input.valid {
+            border: 1px solid #00ff99;
+        }
+
+        input.invalid {
+            border: 1px solid red;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+
+            background: linear-gradient(145deg, #6a11cb, #2575fc);
+            color: white;
+
+            border: none;
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 6px 15px rgba(0,0,0,0.4),
+                inset 0 -3px 6px rgba(0,0,0,0.3);
+
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow:
+                0 10px 25px rgba(0,0,0,0.5),
+                inset 0 -2px 6px rgba(0,0,0,0.4);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 12px;
+            color:white;
+        }
+
+        .register-link a{
+            color:#00e5ff;
+            text-decoration:none;
+        }
+
+        .register-link a:hover{
+            text-decoration:underline;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Admin Login</h2>
+
+   <form id="loginForm" action="Login_Backend">
+
+        <div class="field">
+            <label>Admin Email</label>
+            <input type="email" name="Email" id="user" required>
+        </div>
+
+        <div class="field">
+            <label>Admin Password</label>
+            <input type="password" name="Password" id="password" required>
+        </div>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <div class="register-link">
+        Don’t have an account? <a href="Register_Page.html">Register</a>
+    </div>
+</div>
+
+<script>
+
+let inputs = document.querySelectorAll("input");
+
+inputs.forEach(input => {
+    input.addEventListener("input", () => {
+        if (input.value.trim() !== "") {
+            input.classList.add("valid");
+            input.classList.remove("invalid");
+        } else {
+            input.classList.add("invalid");
+            input.classList.remove("valid");
+        }
+    });
+});
+
+document.getElementById("loginForm").addEventListener("submit", function(e){
+
+    let user = document.getElementById("user");
+    let password = document.getElementById("password");
+
+    let valid = true;
+
+    if (user.value.trim() === "") {
+        user.classList.add("invalid");
+        valid = false;
+    }
+
+    if (password.value.trim() === "") {
+        password.classList.add("invalid");
+        valid = false;
+    }
+
+    if(!valid){
+        e.preventDefault();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
