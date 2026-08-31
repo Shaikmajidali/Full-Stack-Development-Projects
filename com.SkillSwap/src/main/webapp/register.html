@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .auth-page {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .auth-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 960px;
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease both;
+    }
+    @media (max-width: 720px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-side  { display: none; }
+    }
+    .auth-side {
+      background: linear-gradient(160deg, var(--primary-dark), var(--accent));
+      padding: 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-side::before {
+      content: '';
+      position: absolute;
+      width: 350px; height: 350px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      top: -80px; right: -80px;
+    }
+    .auth-side::after {
+      content: '';
+      position: absolute;
+      width: 250px; height: 250px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      bottom: -60px; left: -60px;
+    }
+    .auth-side-title { font-family: var(--font-display); font-size: 1.8rem; color: white; font-weight: 700; line-height: 1.2; }
+    .auth-side-desc  { color: rgba(255,255,255,0.8); font-size: 0.92rem; line-height: 1.6; }
+    .auth-side-points { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
+    .auth-point {
+      display: flex; align-items: center; gap: 10px;
+      color: rgba(255,255,255,0.9); font-size: 0.88rem;
+    }
+    .auth-point-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 0.85rem;
+    }
+    .auth-form-area {
+      padding: clamp(2rem, 5vw, 3rem);
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+    .auth-logo { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 1.8rem; }
+    .auth-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+    .auth-subtitle { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.8rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+    .auth-footer { margin-top: 1.4rem; text-align: center; font-size: 0.88rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="logo-icon">⇄</div>SkillSwap
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="login.html" class="nav-link">Already have an account? Sign in</a></li>
+    </ul>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-wrap">
+
+      <!-- Side Panel -->
+      <div class="auth-side">
+        <div style="position:relative;z-index:1">
+          <div class="auth-side-title">Join SkillSwap<br>Today</div>
+          <div class="auth-side-desc">Start exchanging skills with people around you — completely free.</div>
+        </div>
+        <div class="auth-side-points">
+          <div class="auth-point"><div class="auth-point-icon">🆓</div>Always 100% free</div>
+          <div class="auth-point"><div class="auth-point-icon">🤝</div>Smart skill matching</div>
+          <div class="auth-point"><div class="auth-point-icon">⭐</div>Trusted community</div>
+          <div class="auth-point"><div class="auth-point-icon">📈</div>Track your growth</div>
+        </div>
+      </div>
+
+      <!-- Form Area -->
+      <div class="auth-form-area">
+        <div class="auth-logo">⇄ SkillSwap</div>
+        <div class="auth-title">Create Account</div>
+        <div class="auth-subtitle">Fill in your details to get started</div>
+
+        <div id="alertContainer"></div>
+
+        <!-- ACTION GOES TO REGISTER SERVLET -->
+        <form action="/com.SkillSwap/RegisterServlet" method="POST" novalidate>
+        
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="fullName">Full Name *</label>
+              <input type="text" id="fullName" name="fullName" class="form-control"
+                     placeholder="Syed Mimunnisa" required maxlength="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="username">Username *</label>
+              <input type="text" id="username" name="username" class="form-control"
+                     placeholder="mimunnisa" required maxlength="50"
+                     pattern="[a-zA-Z0-9_]+" title="Letters, numbers, underscore only" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address *</label>
+            <input type="email" id="email" name="email" class="form-control"
+                   placeholder="mimunnisa@email.com" required maxlength="150" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="password">Password *</label>
+              <input type="password" id="password" name="password" class="form-control"
+                     placeholder="Min. 6 characters" required minlength="6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm Password *</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+                     placeholder="Re-enter password" required minlength="6" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="location">Location</label>
+            <input type="text" id="location" name="location" class="form-control"
+                   placeholder="Hyderabad, India" maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bio">Short Bio</label>
+            <textarea id="bio" name="bio" class="form-control" rows="3"
+                      placeholder="Tell others about yourself and your interests..." maxlength="300"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg">
+            Create My Account →
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          Already have an account? <a href="login.html"><strong>Sign in</strong></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Client-side validation before submit
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const pw  = document.getElementById('password').value;
+      const cpw = document.getElementById('confirmPassword').value;
+      if (pw !== cpw) {
+        e.preventDefault();
+        AlertUtil.show('danger', 'Passwords do not match.');
+        return;
+      }
+      if (pw.length < 6) {
+        e.preventDefault();
+        AlertUtil.show('danger', 'Password must be at least 6 characters.');
+      }
+    });
+  </script>
+</body>
+</html>

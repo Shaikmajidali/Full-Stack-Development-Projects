@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Peer-to-Peer Skill Exchange</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Hero Section ─────────────────────────── */
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem clamp(1rem, 5vw, 4rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-orb-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(45,212,191,0.22), transparent 70%);
+      top: -100px; left: -100px;
+      animation: float 7s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(129,140,248,0.16), transparent 70%);
+      bottom: -80px; right: -80px;
+      animation: float 9s ease-in-out infinite reverse;
+    }
+    .hero-orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(52,211,153,0.12), transparent 70%);
+      top: 50%; right: 20%;
+      animation: float 11s ease-in-out infinite;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      background: var(--primary-light);
+      border: 1px solid var(--border-strong);
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.8rem;
+      animation: fadeInDown 0.6s ease both;
+    }
+    .hero-badge::before {
+      content: '●';
+      color: var(--primary);
+      animation: pulse 1.5s ease infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 1.4rem;
+      animation: fadeInUp 0.7s ease 0.1s both;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, var(--primary-dark), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 2.4rem;
+      line-height: 1.7;
+      animation: fadeInUp 0.7s ease 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.7s ease 0.3s both;
+    }
+
+    /* ── Floating 3D Cards ─────────────────────── */
+    .hero-visual {
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 1;
+    }
+    @media (min-width: 1100px) { .hero-visual { display: flex; } .hero-content { text-align: left; margin-right: 320px; } .hero-actions { justify-content: flex-start; } .hero-desc { margin-left: 0; } }
+
+    .mini-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      min-width: 220px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: var(--transition);
+    }
+    .mini-card:nth-child(1) { animation: float 6s ease-in-out infinite; transform: rotate(-2deg); }
+    .mini-card:nth-child(2) { animation: float 7s ease-in-out infinite reverse; transform: rotate(1.5deg); margin-left: 24px; }
+    .mini-card:nth-child(3) { animation: float 8s ease-in-out infinite; transform: rotate(-1deg); }
+    .mini-card-icon { font-size: 1.6rem; }
+    .mini-card-text { font-size: 0.82rem; }
+    .mini-card-title { font-weight: 600; font-size: 0.88rem; color: var(--text-primary); }
+
+    /* ── Stats Row ─────────────────────────────── */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: clamp(2rem, 5vw, 4rem);
+      padding: 3rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 0 clamp(1rem, 5vw, 4rem);
+      flex-wrap: wrap;
+    }
+    .stats-item { text-align: center; }
+    .stats-number {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1;
+    }
+    .stats-label { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── Features Section ─────────────────────── */
+    .features {
+      padding: 5rem clamp(1rem, 5vw, 4rem);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .features-header { text-align: center; margin-bottom: 3.5rem; }
+    .features-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.8rem;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      animation: fadeInUp 0.5s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: var(--transition);
+    }
+    .feature-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-3d); border-color: var(--border-strong); }
+    .feature-card:hover::before { transform: scaleX(1); }
+
+    .feature-icon {
+      width: 50px; height: 50px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      background: var(--primary-light);
+    }
+    .feature-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+    .feature-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ── How It Works ──────────────────────────── */
+    .how-it-works {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 5rem clamp(1rem, 5vw, 4rem);
+    }
+    .how-inner { max-width: 1200px; margin: 0 auto; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 3rem; }
+    .step { text-align: center; position: relative; }
+    .step-num {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 6px 20px rgba(45,212,191,0.35);
+      transition: var(--transition-bounce);
+    }
+    .step:hover .step-num { transform: scale(1.15) rotate(5deg); }
+    .step-title { font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .step-desc  { font-size: 0.85rem; color: var(--text-secondary); }
+
+    /* ── CTA ───────────────────────────────────── */
+    .cta {
+      text-align: center;
+      padding: 5rem clamp(1rem, 5vw, 4rem);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .cta-box {
+      background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: clamp(2.5rem, 6vw, 4rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(135deg, var(--primary), var(--accent), var(--primary));
+      border-radius: calc(var(--radius-xl) + 2px);
+      z-index: -1;
+      background-size: 200%;
+      animation: gradientShift 4s ease infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="logo-icon">⇄</div>
+      SkillSwap
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="login.html"    class="nav-link">Login</a></li>
+      <li><a href="register.html" class="btn btn-primary btn-sm">Get Started</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">Free Peer-to-Peer Learning Platform</div>
+      <h1 class="hero-title">
+        Exchange Skills.<br>
+        <span class="gradient-text">Grow Together.</span>
+      </h1>
+      <p class="hero-desc">
+        SkillSwap connects people who want to learn with people who want to teach — no money involved.
+        You teach what you know, learn what you want.
+      </p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary btn-lg">Start Swapping →</a>
+        <a href="login.html"    class="btn btn-secondary btn-lg">Sign In</a>
+      </div>
+    </div>
+
+    <!-- Floating mini cards (desktop) -->
+    <div class="hero-visual">
+      <div class="mini-card">
+        <div class="mini-card-icon">💻</div>
+        <div class="mini-card-text">
+          <div class="mini-card-title">Priya offers</div>
+          <div style="color:var(--primary-dark);font-weight:600">Web Development</div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-icon">🎨</div>
+        <div class="mini-card-text">
+          <div class="mini-card-title">Arjun offers</div>
+          <div style="color:var(--accent);font-weight:600">UI/UX Design</div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-icon">📊</div>
+        <div class="mini-card-text">
+          <div class="mini-card-title">Sneha offers</div>
+          <div style="color:var(--primary-dark);font-weight:600">Data Analysis</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stats-item">
+      <div class="stats-number">500+</div>
+      <div class="stats-label">Active Learners</div>
+    </div>
+    <div class="stats-item">
+      <div class="stats-number">1200+</div>
+      <div class="stats-label">Skills Listed</div>
+    </div>
+    <div class="stats-item">
+      <div class="stats-number">800+</div>
+      <div class="stats-label">Successful Swaps</div>
+    </div>
+    <div class="stats-item">
+      <div class="stats-number">4.8★</div>
+      <div class="stats-label">Average Rating</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="features-header">
+      <div class="features-label">Why SkillSwap</div>
+      <h2>Learning reimagined</h2>
+      <p class="text-secondary mt-2" style="max-width:520px;margin:0.75rem auto 0">No fees. No barriers. Just real people sharing real skills.</p>
+    </div>
+    <div class="grid-3 stagger-in">
+      <div class="feature-card">
+        <div class="feature-icon">🆓</div>
+        <div class="feature-title">100% Free</div>
+        <div class="feature-desc">No subscriptions, no hidden fees. Exchange skills as currency — what you know is what you pay with.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤝</div>
+        <div class="feature-title">Smart Matching</div>
+        <div class="feature-desc">Our algorithm finds users whose offered skills match what you want, and vice versa — perfect two-way matches.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⭐</div>
+        <div class="feature-title">Trusted Reviews</div>
+        <div class="feature-desc">After every swap, both users can leave ratings and feedback, building a trustworthy community.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Personal Dashboard</div>
+        <div class="feature-desc">Track your offered skills, wanted skills, pending requests, and completed swaps all in one place.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Secure & Private</div>
+        <div class="feature-desc">Your data is encrypted. We use SHA-256 password hashing and secure session management.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <div class="feature-title">Responsive Design</div>
+        <div class="feature-desc">Use SkillSwap on any device — desktop, tablet, or mobile. Learning has no boundaries.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <div class="how-it-works">
+    <div class="how-inner">
+      <div class="features-header">
+        <div class="features-label">Getting Started</div>
+        <h2>How SkillSwap works</h2>
+      </div>
+      <div class="steps stagger-in">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-title">Create Account</div>
+          <div class="step-desc">Sign up in seconds with your name, email, and password.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-title">Add Your Skills</div>
+          <div class="step-desc">List skills you can teach (Offer) and skills you want to learn (Want).</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-title">Find Matches</div>
+          <div class="step-desc">Browse users whose offered skills match yours — perfect two-way swaps.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-title">Send Request</div>
+          <div class="step-desc">Propose a swap and wait for the other person to accept.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-title">Learn & Grow</div>
+          <div class="step-desc">Complete your skill exchange and leave feedback for each other.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <div class="cta-box">
+      <h2 style="margin-bottom:1rem">Ready to start learning for free?</h2>
+      <p class="text-secondary mb-3">Join hundreds of people already exchanging skills on SkillSwap.</p>
+      <a href="register.html" class="btn btn-primary btn-lg">Create Free Account →</a>
+    </div>
+  </div>
+
+  <footer>
+    <strong style="font-family:var(--font-display);color:var(--primary-dark)">SkillSwap</strong> — Peer-to-Peer Skill Exchange Platform<br>
+    <span style="margin-top:6px;display:block">Presented by Syed Mimunnisa Parveen · AIMS Degree College · BCA</span>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

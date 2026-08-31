@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .auth-page {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .auth-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 860px;
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease both;
+    }
+    @media (max-width: 680px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-side  { display: none; }
+    }
+    .auth-side {
+      background: linear-gradient(160deg, var(--primary-dark) 0%, #0D7377 50%, var(--accent) 100%);
+      padding: 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-side::before {
+      content:''; position:absolute;
+      width:300px; height:300px; border-radius:50%;
+      background:rgba(255,255,255,0.06);
+      top:-60px; left:-60px;
+    }
+    .auth-side-title { font-family:var(--font-display); font-size:2rem; color:white; font-weight:700; line-height:1.2; position:relative; z-index:1; }
+    .auth-side-desc  { color:rgba(255,255,255,0.78); font-size:0.9rem; line-height:1.6; position:relative; z-index:1; }
+    .big-icon {
+      font-size: 4rem;
+      text-align: center;
+      animation: float 5s ease-in-out infinite;
+      position: relative; z-index: 1;
+    }
+    .auth-form-area  { padding: clamp(2rem,5vw,3rem); }
+    .auth-logo    { font-family:var(--font-display); font-size:1.4rem; font-weight:700; color:var(--primary-dark); margin-bottom:1.8rem; }
+    .auth-title   { font-family:var(--font-display); font-size:1.6rem; font-weight:700; margin-bottom:4px; }
+    .auth-subtitle{ color:var(--text-secondary); font-size:0.9rem; margin-bottom:1.8rem; }
+    .auth-footer  { margin-top:1.4rem; text-align:center; font-size:0.88rem; color:var(--text-secondary); }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="logo-icon">⇄</div>SkillSwap
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="register.html" class="btn btn-primary btn-sm">Join Free</a></li>
+    </ul>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-wrap">
+
+      <!-- Side -->
+      <div class="auth-side">
+        <div class="big-icon">⇄</div>
+        <div class="auth-side-title">Welcome Back!</div>
+        <div class="auth-side-desc">
+          Sign in to access your dashboard, manage your skills, and connect with learners.
+        </div>
+        <div style="position:relative;z-index:1">
+          <div style="background:rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:16px;border:1px solid rgba(255,255,255,0.15);">
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.7);margin-bottom:8px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;">Example Swap</div>
+            <div style="color:white;font-size:0.9rem;">
+              <span style="background:rgba(255,255,255,0.15);padding:3px 10px;border-radius:20px;">I teach Python</span>
+              &nbsp;⇄&nbsp;
+              <span style="background:rgba(255,255,255,0.15);padding:3px 10px;border-radius:20px;">You teach Design</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="auth-form-area">
+        <div class="auth-logo">⇄ SkillSwap</div>
+        <div class="auth-title">Sign In</div>
+        <div class="auth-subtitle">Enter your credentials to continue</div>
+
+        <div id="alertContainer"></div>
+
+        <!-- ACTION GOES TO LOGIN SERVLET -->
+       <form action="/com.SkillSwap/LoginServlet" method="POST">
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control"
+                   placeholder="your@email.com" required autofocus />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control"
+                   placeholder="Your password" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:0.5rem">
+            Sign In →
+          </button>
+        </form>
+
+        <div class="divider-text" style="margin:1.4rem 0">or</div>
+
+        <a href="register.html" class="btn btn-secondary btn-full">
+          Create New Account
+        </a>
+
+        <div class="auth-footer">
+          <a href="index.html">← Back to Home</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

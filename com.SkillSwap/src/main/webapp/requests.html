@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Requests — SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .request-meta { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+    .request-msg  { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; font-size:0.87rem; color:var(--text-secondary); margin-top:8px; font-style:italic; }
+    .request-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .swap-visual {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px; background: var(--primary-light);
+      border-radius: var(--radius-sm); margin-bottom: 8px;
+      border: 1px solid var(--border-strong);
+    }
+    .swap-skill { font-weight: 700; color: var(--primary-dark); font-family: var(--font-display); font-size: 0.95rem; }
+    .swap-sep   { color: var(--primary); font-weight: 700; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="dashboard.html" class="navbar-brand"><div class="logo-icon">⇄</div>SkillSwap</a>
+    <ul class="navbar-nav">
+      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li><a href="browse.html"    class="nav-link">Browse</a></li>
+      <li><a href="requests.html"  class="nav-link active">Requests</a></li>
+      <li><a href="logout"         class="btn btn-secondary btn-sm">Sign Out</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <div id="alertContainer"></div>
+
+    <div class="page-header">
+      <h1 class="page-title">Swap Requests</h1>
+      <p class="page-subtitle">Manage incoming and outgoing skill swap requests</p>
+    </div>
+
+    <div class="tabs" id="tabGroup">
+      <button class="tab-btn active" data-tab="tabReceived">📥 Received</button>
+      <button class="tab-btn"        data-tab="tabSent">📤 Sent</button>
+      <button class="tab-btn"        data-tab="tabCompleted">✅ Completed</button>
+    </div>
+
+    <!-- Received Requests -->
+    <div id="tabReceived" class="tab-panel">
+      <div id="receivedList" class="stagger-in">
+        <div class="card"><div class="skeleton" style="height:80px"></div></div>
+      </div>
+    </div>
+
+    <!-- Sent Requests -->
+    <div id="tabSent" class="tab-panel hidden">
+      <div id="sentList" class="stagger-in">
+        <div class="card"><div class="skeleton" style="height:80px"></div></div>
+      </div>
+    </div>
+
+    <!-- Completed Requests -->
+    <div id="tabCompleted" class="tab-panel hidden">
+      <div id="completedList" class="stagger-in">
+        <div class="card"><div class="skeleton" style="height:80px"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-overlay hidden" id="feedbackModal" style="display:none">
+    <div class="modal">
+      <button class="modal-close" onclick="Modal.close('feedbackModal')">✕</button>
+      <h3 style="font-family:var(--font-display);margin-bottom:6px">Leave Feedback</h3>
+      <p class="text-secondary mb-3" style="font-size:0.88rem">Rate your experience with this swap</p>
+
+      <!-- ACTION GOES TO FEEDBACK SERVLET -->
+      <form action="feedback" method="POST">
+        <input type="hidden" name="requestId"  id="fbRequestId"/>
+        <input type="hidden" name="receiverId" id="fbReceiverId"/>
+        <input type="hidden" name="rating"     id="ratingInput" value="0"/>
+
+        <div class="form-group">
+          <label class="form-label">Your Rating *</label>
+          <div class="star-rating" style="gap:8px;margin-top:4px">
+            <span class="star star-input" data-value="1" style="font-size:1.8rem">★</span>
+            <span class="star star-input" data-value="2" style="font-size:1.8rem">★</span>
+            <span class="star star-input" data-value="3" style="font-size:1.8rem">★</span>
+            <span class="star star-input" data-value="4" style="font-size:1.8rem">★</span>
+            <span class="star star-input" data-value="5" style="font-size:1.8rem">★</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Comment</label>
+          <textarea name="comment" class="form-control" rows="3"
+                    placeholder="How was your experience with this swap?" maxlength="500"></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn btn-primary" style="flex:1">Submit Feedback ★</button>
+          <button type="button" class="btn btn-secondary" onclick="Modal.close('feedbackModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <strong style="font-family:var(--font-display);color:var(--primary-dark)">SkillSwap</strong>
+    — Peer-to-Peer Skill Exchange
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/main.js"></script>
+<script>
+  initTabs('tabGroup');
+
+  let currentUserId = null;
+
+  async function loadRequests() {
+    try {
+      const res = await fetch('api/requests');
+      if (!res.ok) { window.location.href = 'login.html'; return; }
+
+      const data = await res.json();
+      currentUserId = data.userId;
+
+      console.log('API data:', data); // debug
+
+      const received  = data.received || [];
+      const sent      = data.sent     || [];
+
+      // Split by status
+      const receivedPending  = received.filter(r => r.status === 'PENDING');
+      const receivedAccepted = received.filter(r => r.status === 'ACCEPTED');
+      const sentPending      = sent.filter(r => r.status === 'PENDING');
+      const sentAccepted     = sent.filter(r => r.status === 'ACCEPTED');
+      const completed        = [...received, ...sent].filter(r => r.status === 'COMPLETED');
+
+      renderRequests('receivedList', [...receivedPending, ...receivedAccepted], 'received');
+      renderRequests('sentList',     [...sentPending,     ...sentAccepted],     'sent');
+      renderRequests('completedList', completed, 'completed');
+
+    } catch(e) {
+      console.error('loadRequests error:', e);
+    }
+  }
+
+  function renderRequests(containerId, requests, mode) {
+    const container = document.getElementById(containerId);
+
+    if (!requests || requests.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">${mode==='received' ? '📥' : mode==='sent' ? '📤' : '✅'}</div>
+          <div class="empty-title">No ${mode} requests</div>
+          <div class="empty-desc">
+            ${mode==='received' ? 'Requests from other users will appear here.'
+            : mode==='sent'     ? "Requests you've sent will appear here."
+            :                     'Completed swaps will appear here.'}
+          </div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = requests.map((r, i) => `
+      <div class="request-card" style="animation-delay:${i*0.07}s;margin-bottom:1rem">
+
+        <div class="request-meta">
+          <div class="avatar" style="width:36px;height:36px;font-size:0.9rem">
+            ${(mode==='received'
+                ? (r.senderName   || '?')
+                : (r.receiverName || '?'))[0].toUpperCase()}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.95rem">
+              ${mode==='received'
+                ? escHtml(r.senderName   || 'Unknown')
+                : escHtml(r.receiverName || 'Unknown')}
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">
+              ${r.createdAt || ''}
+            </div>
+          </div>
+          <span class="badge badge-${(r.status||'pending').toLowerCase()}"
+                style="margin-left:auto">
+            ${r.status || 'PENDING'}
+          </span>
+        </div>
+
+        <div class="swap-visual">
+          <span class="swap-skill">${escHtml(r.offeredSkillName || '?')}</span>
+          <span class="swap-sep">⇄</span>
+          <span class="swap-skill" style="color:var(--accent)">
+            ${escHtml(r.wantedSkillName || '?')}
+          </span>
+        </div>
+
+        ${r.message
+          ? `<div class="request-msg">"${escHtml(r.message)}"</div>`
+          : ''}
+
+        <div class="request-actions">
+          ${getActions(r, mode)}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function getActions(r, mode) {
+
+    // Received PENDING → Accept / Reject
+    if (mode === 'received' && r.status === 'PENDING') return `
+      <form action="swaprequest" method="POST" style="display:inline">
+        <input type="hidden" name="action" value="accept"/>
+        <input type="hidden" name="requestId" value="${r.requestId}"/>
+        <button type="submit" class="btn btn-success btn-sm">✓ Accept</button>
+      </form>
+      <form action="swaprequest" method="POST" style="display:inline"
+            onsubmit="return confirm('Reject this request?')">
+        <input type="hidden" name="action" value="reject"/>
+        <input type="hidden" name="requestId" value="${r.requestId}"/>
+        <button type="submit" class="btn btn-danger btn-sm">✕ Reject</button>
+      </form>`;
+
+    // ACCEPTED → Mark Complete
+    if (r.status === 'ACCEPTED') return `
+      <form action="swaprequest" method="POST" style="display:inline">
+        <input type="hidden" name="action" value="complete"/>
+        <input type="hidden" name="requestId" value="${r.requestId}"/>
+        <button type="submit" class="btn btn-primary btn-sm">✦ Mark Complete</button>
+      </form>`;
+
+    // COMPLETED → Leave Feedback
+    if (r.status === 'COMPLETED') return `
+      <button class="btn btn-accent btn-sm"
+        onclick="openFeedback(${r.requestId}, '${mode==='received' ? r.fromEmail : r.toEmail}')">
+        ★ Leave Feedback
+      </button>`;
+
+    // Sent PENDING → waiting
+    if (mode === 'sent' && r.status === 'PENDING') return `
+      <span style="font-size:0.82rem;color:var(--text-muted);font-style:italic">
+        Waiting for response...
+      </span>`;
+
+    return '';
+  }
+
+  function openFeedback(requestId, receiverId) {
+    document.getElementById('fbRequestId').value  = requestId;
+    document.getElementById('fbReceiverId').value = receiverId;
+    document.getElementById('ratingInput').value  = 0;
+    document.querySelectorAll('.star-input').forEach(s => s.classList.remove('filled'));
+    document.getElementById('feedbackModal').style.display = 'flex';
+    document.getElementById('feedbackModal').classList.remove('hidden');
+  }
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = String(str);
+    return d.innerHTML;
+  }
+
+  initStarRating('ratingInput');
+  loadRequests();
+</script>
+</body>
+</html>

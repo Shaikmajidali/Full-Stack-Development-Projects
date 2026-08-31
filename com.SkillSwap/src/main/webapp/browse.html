@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Users — SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .browse-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+    }
+    .search-bar {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 1.5rem;
+    }
+    .search-bar .form-control { background: var(--bg); }
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-chip {
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; border: 1.5px solid var(--border);
+      background: var(--bg-card); color: var(--text-secondary);
+      transition: var(--transition); white-space: nowrap;
+    }
+    .filter-chip.active, .filter-chip:hover {
+      background: var(--primary-light); border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .user-card { cursor: pointer; }
+    .user-skills-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .match-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+      color: var(--primary-dark); border: 1px solid var(--border-strong);
+    }
+    .match-badge::before { content: '✦'; }
+    .swap-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 1.2rem;
+    }
+    .swap-preview-item { flex: 1; min-width: 100px; }
+    .swap-preview-label {
+      font-size: 0.72rem; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+    }
+    .swap-preview-value {
+      font-weight: 700; color: var(--primary-dark);
+      margin-top: 3px; font-family: var(--font-display);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="dashboard.jsp" class="navbar-brand">
+      <div class="logo-icon">⇄</div>SkillSwap
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="dashboard.jsp" class="nav-link">Dashboard</a></li>
+      <li><a href="browse.html"   class="nav-link active">Browse</a></li>
+      <li><a href="requests.html" class="nav-link">Requests</a></li>
+      <li><a href="LogoutServlet" class="btn btn-secondary btn-sm">Sign Out</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <div id="alertContainer"></div>
+
+    <div class="browse-header">
+      <div>
+        <h1 class="page-title">Browse Users</h1>
+        <p class="page-subtitle">Find your perfect skill swap partner</p>
+      </div>
+      <div id="matchInfo" class="badge badge-offer"
+           style="padding:8px 16px;font-size:0.82rem">
+        Loading matches...
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" class="form-control"
+             placeholder="🔍  Search by name or skill..."
+             style="flex:1;min-width:180px"/>
+      <select id="categoryFilter" class="form-control"
+              style="width:auto;min-width:140px">
+        <option value="">All Categories</option>
+        <option>Technology</option>
+        <option>Design</option>
+        <option>Business</option>
+        <option>Language</option>
+        <option>Music</option>
+        <option>Cooking</option>
+        <option>Sports &amp; Fitness</option>
+        <option>Arts &amp; Crafts</option>
+        <option>Academic</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="filter-group mb-3">
+      <div class="filter-chip active" data-filter="all"
+           onclick="setFilter('all',this)">All Users</div>
+      <div class="filter-chip" data-filter="matches"
+           onclick="setFilter('matches',this)">✦ Perfect Matches</div>
+    </div>
+
+    <!-- Users Grid -->
+    <div class="users-grid stagger-in" id="usersGrid">
+      <div class="card" style="grid-column:1/-1;text-align:center;padding:4rem">
+        <div class="skeleton"
+             style="width:60%;height:20px;margin:0 auto 1rem"></div>
+        <div class="skeleton"
+             style="width:40%;height:14px;margin:0 auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Request Modal -->
+  <div class="modal-overlay hidden" id="requestModal">
+    <div class="modal">
+      <button class="modal-close"
+              onclick="Modal.close('requestModal')">✕</button>
+      <h3 style="font-family:var(--font-display);margin-bottom:1.5rem">
+        Send Swap Request
+      </h3>
+
+      <div class="swap-preview">
+        <div class="swap-preview-item">
+          <div class="swap-preview-label">You Offer</div>
+          <div class="swap-preview-value" id="previewOffer">—</div>
+        </div>
+        <div style="font-size:1.4rem;color:var(--primary)">⇄</div>
+        <div class="swap-preview-item">
+          <div class="swap-preview-label">You Learn</div>
+          <div class="swap-preview-value" id="previewWant">—</div>
+        </div>
+      </div>
+
+      <form action="swaprequest" method="POST">
+        <input type="hidden" name="action"     value="send"/>
+        <input type="hidden" name="receiverId" id="modalReceiverId"/>
+
+        <div class="form-group">
+          <label class="form-label">Your Skill to Offer *</label>
+          <select name="offeredSkillId" id="modalOfferedSkill"
+                  class="form-control" required
+                  onchange="document.getElementById('previewOffer').textContent=
+                    this.options[this.selectedIndex].text">
+            <option value="">Select skill you'll teach</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Skill You Want to Learn *</label>
+          <select name="wantedSkillId" id="modalWantedSkill"
+                  class="form-control" required
+                  onchange="document.getElementById('previewWant').textContent=
+                    this.options[this.selectedIndex].text">
+            <option value="">Select skill you want</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Message (optional)</label>
+          <textarea name="message" class="form-control" rows="3"
+                    placeholder="Introduce yourself..."
+                    maxlength="500"></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:0.5rem">
+          <button type="submit" class="btn btn-primary"
+                  style="flex:1">Send Request ✦</button>
+          <button type="button" class="btn btn-secondary"
+                  onclick="Modal.close('requestModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <strong style="font-family:var(--font-display);
+                   color:var(--primary-dark)">SkillSwap</strong>
+    — Peer-to-Peer Skill Exchange
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    let allUsers      = [];
+    let matchUserIds  = [];
+    let mySkills      = [];
+    let currentFilter = 'all';
+
+    // ── Load all browse data ─────────────────────────────
+    async function loadData() {
+      try {
+        const res = await fetch('api/browse');
+        if (!res.ok) { window.location.href = 'login.html'; return; }
+
+        const data = await res.json();
+
+        console.log('=== api/browse response ===');
+        console.log('mySkills :', data.mySkills);
+        console.log('users    :', data.users);
+        console.log('matchIds :', data.matchIds);
+
+        allUsers     = data.users    || [];
+        matchUserIds = data.matchIds || [];
+        mySkills     = data.mySkills || [];
+
+        document.getElementById('matchInfo').textContent =
+          `${matchUserIds.length} perfect match${matchUserIds.length !== 1 ? 'es' : ''} found`;
+
+        renderUsers(allUsers);
+
+      } catch (e) {
+        console.error('loadData error:', e);
+      }
+    }
+
+    // ── Render user cards ────────────────────────────────
+    function renderUsers(users) {
+      const grid = document.getElementById('usersGrid');
+
+      if (!users.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">🔍</div>
+            <div class="empty-title">No users found</div>
+            <div class="empty-desc">Try a different search or filter</div>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = users.map((u, i) => {
+        const uid      = u.email || u.userId;
+        const isMatch  = matchUserIds.includes(uid);
+        const offered  = (u.offeredSkills || []).slice(0, 3);
+        const wanted   = (u.wantedSkills  || []).slice(0, 3);
+        const userJson = escAttr(JSON.stringify(u));
+
+        return `
+          <div class="user-card"
+               style="animation-delay:${i * 0.05}s"
+               onclick="openRequestModal(JSON.parse(this.dataset.user))"
+               data-user="${userJson}">
+
+            <div class="user-card-header">
+              <div class="avatar">
+                ${(u.fullName || '?')[0].toUpperCase()}
+              </div>
+              <div>
+                <div class="user-card-name">
+                  ${escHtml(u.fullName || 'Unknown')}
+                </div>
+                <div class="user-card-location">
+                  ${u.location ? '📍 ' + escHtml(u.location) : ''}
+                  ${u.rating   ? '&nbsp;★ ' + parseFloat(u.rating).toFixed(1) : ''}
+                </div>
+              </div>
+              ${isMatch ? '<span class="match-badge">Match</span>' : ''}
+            </div>
+
+            ${offered.length ? `
+              <div style="margin-top:10px">
+                <div style="font-size:0.75rem;font-weight:700;
+                            color:var(--text-muted);margin-bottom:6px">
+                  OFFERS
+                </div>
+                <div class="user-skills-row">
+                  ${offered.map(s => `
+                    <span class="skill-chip"
+                          style="font-size:0.76rem;padding:4px 10px">
+                      ${escHtml(s.skillName)}
+                    </span>`).join('')}
+                </div>
+              </div>` : ''}
+
+            ${wanted.length ? `
+              <div style="margin-top:10px">
+                <div style="font-size:0.75rem;font-weight:700;
+                            color:var(--text-muted);margin-bottom:6px">
+                  WANTS
+                </div>
+                <div class="user-skills-row">
+                  ${wanted.map(s => `
+                    <span class="skill-chip skill-chip-want"
+                          style="font-size:0.76rem;padding:4px 10px">
+                      ${escHtml(s.skillName)}
+                    </span>`).join('')}
+                </div>
+              </div>` : ''}
+
+            <button class="btn btn-primary btn-sm"
+                    style="width:100%;margin-top:12px">
+              Send Swap Request →
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    // ── Open modal with user data ────────────────────────
+    function openRequestModal(user) {
+      const receiverEmail = user.email || '';
+
+      console.log('=== openRequestModal ===');
+      console.log('receiverEmail   :', receiverEmail);
+      console.log('user.offeredSkills:', user.offeredSkills);
+      console.log('mySkills        :', mySkills);
+
+      if (!receiverEmail) {
+        alert('Error identifying user. Please refresh the page.');
+        return;
+      }
+
+      document.getElementById('modalReceiverId').value = receiverEmail;
+
+      // ── YOUR skills → offer dropdown ─────────────
+      const offerSel = document.getElementById('modalOfferedSkill');
+      offerSel.innerHTML =
+        '<option value="">Select skill you\'ll teach</option>';
+
+      // Show OFFER type skills; if none exist show all skills
+      const myOffers = (mySkills || []).filter(s => s.type === 'OFFER');
+      const showList = myOffers.length > 0 ? myOffers : mySkills;
+
+      if (!mySkills || mySkills.length === 0) {
+        offerSel.innerHTML +=
+          '<option disabled>⚠ No skills — add OFFER skills on Dashboard</option>';
+      } else if (myOffers.length === 0) {
+        offerSel.innerHTML +=
+          '<option disabled>── No OFFER skills, showing all ──</option>';
+        mySkills.forEach(s => {
+          offerSel.innerHTML +=
+            `<option value="${s.skillId}">
+               ${escHtml(s.skillName)} [${s.type}]
+             </option>`;
+        });
+      } else {
+        myOffers.forEach(s => {
+          offerSel.innerHTML +=
+            `<option value="${s.skillId}">${escHtml(s.skillName)}</option>`;
+        });
+      }
+
+      // ── THEIR skills → want dropdown ─────────────
+      const wantSel = document.getElementById('modalWantedSkill');
+      wantSel.innerHTML =
+        '<option value="">Select skill you want</option>';
+
+      const theirOffers = user.offeredSkills || [];
+
+      if (theirOffers.length === 0) {
+        wantSel.innerHTML +=
+          '<option disabled>⚠ This user has no OFFER skills</option>';
+      } else {
+        theirOffers.forEach(s => {
+          wantSel.innerHTML +=
+            `<option value="${s.skillId}">${escHtml(s.skillName)}</option>`;
+        });
+      }
+
+      // ── Reset preview ─────────────────────────────
+      document.getElementById('previewOffer').textContent = '—';
+      document.getElementById('previewWant').textContent  = '—';
+
+      // ── Show modal ────────────────────────────────
+      const modal = document.getElementById('requestModal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    // ── Filter chips ─────────────────────────────────────
+    function setFilter(filter, el) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-chip')
+              .forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      applyFilters();
+    }
+
+    // ── Search + category filter ─────────────────────────
+    function applyFilters() {
+      let users = [...allUsers];
+
+      if (currentFilter === 'matches') {
+        users = users.filter(u =>
+          matchUserIds.includes(u.email || u.userId));
+      }
+
+      const q   = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+
+      if (q) {
+        users = users.filter(u => {
+          const inName  = (u.fullName || '').toLowerCase().includes(q);
+          const inSkill =
+            [...(u.offeredSkills || []), ...(u.wantedSkills || [])]
+            .some(s => (s.skillName || '').toLowerCase().includes(q));
+          return inName || inSkill;
+        });
+      }
+
+      if (cat) {
+        users = users.filter(u =>
+          [...(u.offeredSkills || []), ...(u.wantedSkills || [])]
+          .some(s => s.category === cat)
+        );
+      }
+
+      renderUsers(users);
+    }
+
+    // ── Helpers ──────────────────────────────────────────
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = String(str || '');
+      return d.innerHTML;
+    }
+
+    function escAttr(str) {
+      return str
+        .replace(/&/g,  '&amp;')
+        .replace(/"/g,  '&quot;')
+        .replace(/'/g,  '&#39;')
+        .replace(/</g,  '&lt;')
+        .replace(/>/g,  '&gt;');
+    }
+
+    document.getElementById('searchInput')
+            .addEventListener('input', applyFilters);
+    document.getElementById('categoryFilter')
+            .addEventListener('change', applyFilters);
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #0ea5e9;
+    --primary-dark: #0369a1;
+    --primary-light: #38bdf8;
+    --accent: #8b5cf6;
+    --accent2: #f0abfc;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --bg: #050c17;
+    --surface: #0c1824;
+    --surface2: #112030;
+    --border: rgba(56,189,248,0.1);
+    --text: #e0f2fe;
+    --muted: #7eb6d4;
+    --font: 'Outfit', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(14,165,233,0.14) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(139,92,246,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(56,189,248,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.22;
+    pointer-events: none;
+    animation: float linear infinite;
+    z-index: 0;
+  }
+  .orb1 { width: 420px; height: 420px; background: #0ea5e9; top: -120px; left: -120px; animation-duration: 20s; }
+  .orb2 { width: 320px; height: 320px; background: #8b5cf6; bottom: -90px; right: -90px; animation-duration: 24s; animation-direction: reverse; }
+  .orb3 { width: 220px; height: 220px; background: #06b6d4; top: 50%; left: 60%; animation-duration: 16s; }
+
+  @keyframes float {
+    0%   { transform: translate(0, 0) scale(1); }
+    33%  { transform: translate(30px, -20px) scale(1.05); }
+    66%  { transform: translate(-20px, 30px) scale(0.95); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 700px;
+    perspective: 1200px;
+    animation: cardEnter 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    opacity: 0;
+  }
+
+  @keyframes cardEnter {
+    from { opacity: 0; transform: translateY(40px) rotateX(6deg); }
+    to   { opacity: 1; transform: translateY(0) rotateX(0deg); }
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.18);
+    padding: 0;
+    box-shadow:
+      0 0 0 1px rgba(14,165,233,0.12),
+      0 40px 80px rgba(0,0,0,0.7),
+      0 0 60px rgba(14,165,233,0.07),
+      inset 0 1px 0 rgba(56,189,248,0.08);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-4px) rotateX(1deg);
+    box-shadow:
+      0 0 0 1px rgba(14,165,233,0.25),
+      0 60px 100px rgba(0,0,0,0.8),
+      0 0 80px rgba(14,165,233,0.12),
+      inset 0 1px 0 rgba(56,189,248,0.12);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, rgba(14,165,233,0.35) 0%, rgba(139,92,246,0.18) 100%);
+    border-bottom: 1px solid rgba(56,189,248,0.12);
+    padding: 2rem 2.5rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-header::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(56,189,248,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(14,165,233,0.25);
+    border: 1px solid rgba(56,189,248,0.45);
+    color: var(--primary-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+  }
+
+  .header-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--primary-light);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .card-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .card-header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+  .step-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 1.4rem;
+  }
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s;
+  }
+
+  .step-dot.active {
+    background: var(--primary-light);
+    box-shadow: 0 0 12px rgba(56,189,248,0.7);
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  .step-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(56,189,248,0.1);
+    max-width: 30px;
+  }
+
+  .card-body { padding: 2rem 2.5rem 2.5rem; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field-group {
+    margin-bottom: 1.2rem;
+    animation: fieldIn 0.5s ease both;
+  }
+
+  @keyframes fieldIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .field-group:nth-child(1) { animation-delay: 0.1s; }
+  .field-group:nth-child(2) { animation-delay: 0.15s; }
+  .field-group:nth-child(3) { animation-delay: 0.2s; }
+  .field-group:nth-child(4) { animation-delay: 0.25s; }
+  .field-group:nth-child(5) { animation-delay: 0.3s; }
+  .field-group:nth-child(6) { animation-delay: 0.35s; }
+  .field-group:nth-child(7) { animation-delay: 0.4s; }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  label .required-dot {
+    width: 4px;
+    height: 4px;
+    background: #f0abfc;
+    border-radius: 50%;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid rgba(56,189,248,0.1);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-family: var(--font);
+    color: var(--text);
+    outline: none;
+    transition: all 0.25s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="text"]::placeholder,
+  input[type="email"]::placeholder,
+  input[type="tel"]::placeholder,
+  input[type="password"]::placeholder {
+    color: rgba(126,182,212,0.4);
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="tel"]:focus,
+  input[type="password"]:focus,
+  select:focus {
+    border-color: var(--primary-light);
+    background: rgba(14,165,233,0.08);
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.15), 0 0 20px rgba(14,165,233,0.07);
+  }
+
+  input[type="text"]:hover,
+  input[type="email"]:hover,
+  input[type="tel"]:hover,
+  input[type="password"]:hover,
+  select:hover { border-color: rgba(56,189,248,0.25); }
+
+  input.valid { border-color: var(--success) !important; box-shadow: 0 0 0 3px rgba(34,197,94,0.12) !important; }
+
+  input.invalid, select.invalid {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.12), 0 0 20px rgba(239,68,68,0.06) !important;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%  { transform: translateX(-6px); }
+    40%  { transform: translateX(6px); }
+    60%  { transform: translateX(-4px); }
+    80%  { transform: translateX(4px); }
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237eb6d4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  select option { background: #0c1824; color: var(--text); }
+
+  /* Password wrapper */
+  .password-wrap { position: relative; }
+  .password-wrap input { padding-right: 48px; }
+  .toggle-pw {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+  }
+  .toggle-pw:hover { color: var(--primary-light); }
+
+  /* Password strength */
+  .pw-strength {
+    display: flex;
+    gap: 4px;
+    margin-top: 7px;
+    height: 3px;
+  }
+  .pw-bar {
+    flex: 1;
+    border-radius: 2px;
+    background: rgba(56,189,248,0.1);
+    transition: background 0.3s;
+  }
+  .pw-bar.weak   { background: #ef4444; }
+  .pw-bar.medium { background: #f59e0b; }
+  .pw-bar.strong { background: #22c55e; }
+  .pw-label { font-size: 11px; color: var(--muted); margin-top: 4px; display: none; }
+  .pw-label.visible { display: block; }
+
+  .file-upload-area {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px dashed rgba(56,189,248,0.15);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .file-upload-area:hover {
+    border-color: var(--primary-light);
+    background: rgba(14,165,233,0.06);
+  }
+
+  .file-upload-area.has-file {
+    border-style: solid;
+    border-color: var(--success);
+    background: rgba(34,197,94,0.05);
+  }
+
+  .file-upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+  .upload-label { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .upload-label strong { color: var(--primary-light); font-weight: 600; }
+
+  .file-name {
+    font-size: 12px;
+    color: var(--success);
+    margin-top: 4px;
+    font-weight: 500;
+    display: none;
+    word-break: break-all;
+  }
+
+  .error-msg {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #f87171;
+    margin-top: 6px;
+    font-weight: 500;
+    animation: fadeIn 0.2s ease;
+  }
+  .error-msg.visible { display: flex; }
+  .error-msg::before {
+    content: '!';
+    width: 14px;
+    height: 14px;
+    background: rgba(239,68,68,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .divider {
+    height: 1px;
+    background: rgba(56,189,248,0.1);
+    margin: 1.5rem 0;
+    position: relative;
+  }
+  .divider-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--surface);
+    padding: 0 12px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #8b5cf6 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 30px rgba(14,165,233,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+    animation: gradientShift 4s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(14,165,233,0.45), 0 0 60px rgba(14,165,233,0.18);
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transition: left 0.5s ease;
+  }
+  .btn-submit:hover::before { left: 100%; }
+  .btn-submit .btn-text { position: relative; z-index: 1; }
+
+  .btn-submit.loading .btn-text::after {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    margin-left: 10px;
+    vertical-align: middle;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .login-link {
+    text-align: center;
+    margin-top: 1.2rem;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .login-link a { color: var(--primary-light); text-decoration: none; font-weight: 600; transition: color 0.2s; }
+  .login-link a:hover { color: #7dd3fc; text-decoration: underline; }
+
+  /* MODALS */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+  .modal-overlay.active { opacity: 1; visibility: visible; }
+
+  .modal-box {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 2.5rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    border: 1px solid rgba(56,189,248,0.12);
+    transform: scale(0.6) translateY(40px) rotateX(20deg);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 40px 80px rgba(0,0,0,0.85), 0 0 100px rgba(14,165,233,0.08);
+    perspective: 800px;
+  }
+  .modal-overlay.active .modal-box { transform: scale(1) translateY(0) rotateX(0deg); }
+
+  .modal-box.success-box {
+    border-color: rgba(34,197,94,0.3);
+    box-shadow: 0 0 0 1px rgba(34,197,94,0.2), 0 40px 80px rgba(0,0,0,0.85), 0 0 80px rgba(34,197,94,0.08);
+  }
+  .modal-box.error-box {
+    border-color: rgba(239,68,68,0.3);
+    box-shadow: 0 0 0 1px rgba(239,68,68,0.2), 0 40px 80px rgba(0,0,0,0.85), 0 0 80px rgba(239,68,68,0.1);
+  }
+
+  .modal-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.2rem; font-size: 32px; position: relative;
+  }
+  .modal-icon.success-icon {
+    background: rgba(34,197,94,0.12);
+    border: 2px solid rgba(34,197,94,0.4);
+    animation: iconPop 0.5s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .modal-icon.error-icon {
+    background: rgba(239,68,68,0.1);
+    border: 2px solid rgba(239,68,68,0.3);
+    animation: iconPop 0.5s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes iconPop {
+    from { transform: scale(0) rotate(-20deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .modal-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .modal-title.success { color: #4ade80; }
+  .modal-title.error   { color: #f87171; }
+
+  .modal-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  .modal-info {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(56,189,248,0.1);
+  }
+  .modal-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    padding: 4px 0;
+  }
+  .modal-info-row:not(:last-child) { border-bottom: 1px solid rgba(56,189,248,0.08); padding-bottom: 8px; margin-bottom: 8px; }
+  .modal-info-label { color: var(--muted); font-weight: 500; }
+  .modal-info-value { color: var(--text); font-weight: 600; max-width: 200px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .modal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 12px;
+    border: none;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .modal-btn.primary {
+    background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(14,165,233,0.3);
+  }
+  .modal-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(14,165,233,0.45); }
+  .modal-btn.secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid rgba(56,189,248,0.12);
+  }
+  .modal-btn.secondary:hover { background: rgba(56,189,248,0.06); }
+  .modal-btn.danger {
+    background: rgba(239,68,68,0.12);
+    color: #f87171;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .modal-btn.danger:hover { background: rgba(239,68,68,0.22); }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .confetti-container {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 24px;
+    pointer-events: none;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 6px;
+    height: 10px;
+    top: -20px;
+    opacity: 0;
+    border-radius: 1px;
+    animation: confettiFall 1.5s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(350px) rotate(720deg); }
+  }
+
+  .missing-list {
+    text-align: left;
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 1.2rem;
+  }
+  .missing-list-title { font-size: 12px; font-weight: 700; color: #f87171; letter-spacing: 0.5px; margin-bottom: 6px; text-transform: uppercase; }
+  .missing-item { font-size: 13px; color: #fca5a5; padding: 3px 0; display: flex; align-items: center; gap: 6px; }
+  .missing-item::before { content: '→'; font-size: 11px; color: #f87171; }
+
+  @media (max-width: 560px) {
+    .card-header, .card-body { padding: 1.5rem; }
+    .field-row { grid-template-columns: 1fr; }
+    .card-header h1 { font-size: 1.5rem; }
+    .modal-box { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="grid-bg"></div>
+
+<div class="card-wrap">
+  <div class="card">
+
+    <div class="card-header">
+      <div class="header-badge">Student Portal</div>
+      <h1>Create Account</h1>
+      <p>Fill in your details to register for the program</p>
+      <div class="step-bar">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="dot3"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="dot4"></div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form id="registerForm" action="registration_Backend" method="post" enctype="multipart/form-data">
+
+        <!-- Student Name -->
+        <div class="field-group">
+          <label for="NAM">Student Name <span class="required-dot"></span></label>
+          <input type="text" id="NAM" name="NAM" placeholder="Enter your full name" maxlength="30" autocomplete="name">
+          <div class="error-msg" id="nameError"></div>
+        </div>
+
+        <!-- Phone & Email -->
+        <div class="field-row">
+          <div class="field-group">
+            <label for="PHO">Phone <span class="required-dot"></span></label>
+            <input type="tel" id="PHO" name="PHO" placeholder="10-digit number" maxlength="15" autocomplete="tel">
+            <div class="error-msg" id="phoneError"></div>
+          </div>
+          <div class="field-group">
+            <label for="UnS">Email <span class="required-dot"></span></label>
+            <input type="email" id="UnS" name="UnS" placeholder="you@example.com" maxlength="50" autocomplete="email">
+            <div class="error-msg" id="emailError"></div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field-group">
+          <label for="PAS">Password <span class="required-dot"></span></label>
+          <div class="password-wrap">
+            <input type="password" id="PAS" name="PAS" placeholder="Min 8 chars, include numbers & symbols" maxlength="60" autocomplete="new-password">
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">
+              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+            <div class="pw-bar" id="bar4"></div>
+          </div>
+          <div class="pw-label" id="pwLabel"></div>
+          <div class="error-msg" id="passError"></div>
+        </div>
+
+        <!-- Gender & College -->
+        <div class="field-row">
+          <div class="field-group">
+            <label for="GEN">Gender <span class="required-dot"></span></label>
+            <select id="GEN" name="GEN">
+              <option value="">-- Select --</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+            <div class="error-msg" id="genderError"></div>
+          </div>
+          <div class="field-group">
+            <label for="COL">College <span class="required-dot"></span></label>
+            <input type="text" id="COL" name="COL" placeholder="College name" maxlength="150" autocomplete="organization">
+            <div class="error-msg" id="collegeError"></div>
+          </div>
+        </div>
+
+        <div class="divider"><span class="divider-label">Documents</span></div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label>Inter Memo</label>
+            <div class="file-upload-area" id="memoArea">
+              <input type="file" name="MEMO" id="MEMO" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'memoArea','memoName')">
+              <span class="upload-icon">📄</span>
+              <div class="upload-label"><strong>Click to upload</strong><br>PDF / JPG / PNG</div>
+              <div class="file-name" id="memoName"></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Passport Photo</label>
+            <div class="file-upload-area" id="photoArea">
+              <input type="file" name="PIC" id="PIC" accept=".jpg,.jpeg,.png" onchange="handleFile(this,'photoArea','photoName')">
+              <span class="upload-icon">🖼️</span>
+              <div class="upload-label"><strong>Click to upload</strong><br>JPG / PNG only</div>
+              <div class="file-name" id="photoName"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span class="btn-text">Register Now</span>
+        </button>
+
+        <p class="login-link">Already registered? <a href="Login_Page.html">Sign in here →</a></p>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box success-box" id="successBox">
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="modal-icon success-icon">✓</div>
+    <div class="modal-title success">Registration Successful!</div>
+    <p class="modal-desc">Your account has been created. You can now log in to access the student portal.</p>
+    <div class="modal-info" id="successInfo"></div>
+    <div class="modal-btns">
+      <a href="Login_Page.html" class="modal-btn primary">Proceed to Login →</a>
+    </div>
+  </div>
+</div>
+
+<!-- FAIL MODAL -->
+<div class="modal-overlay" id="failModal">
+  <div class="modal-box error-box" id="failBox">
+    <div class="modal-icon error-icon">✕</div>
+    <div class="modal-title error">Registration Failed</div>
+    <p class="modal-desc" id="failDesc">Please fix the following required fields before submitting.</p>
+    <div class="missing-list" id="missingList"></div>
+    <div class="modal-btns">
+      <button class="modal-btn danger" onclick="closeModal('failModal')">Fix & Retry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== FILE UPLOAD ========== */
+function handleFile(input, areaId, nameId) {
+  const area = document.getElementById(areaId);
+  const nameEl = document.getElementById(nameId);
+  if (input.files && input.files[0]) {
+    nameEl.textContent = input.files[0].name;
+    nameEl.style.display = 'block';
+    area.classList.add('has-file');
+  } else {
+    nameEl.style.display = 'none';
+    area.classList.remove('has-file');
+  }
+}
+
+/* ========== PASSWORD TOGGLE ========== */
+document.getElementById('togglePw').addEventListener('click', function() {
+  const pw = document.getElementById('PAS');
+  const isText = pw.type === 'text';
+  pw.type = isText ? 'password' : 'text';
+  document.getElementById('eyeIcon').innerHTML = isText
+    ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+});
+
+/* ========== PASSWORD STRENGTH ========== */
+document.getElementById('PAS').addEventListener('input', function() {
+  const v = this.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+
+  const bars = ['bar1','bar2','bar3','bar4'];
+  const labels = ['','Weak','Medium','Strong','Very Strong'];
+  const classes = ['','weak','medium','strong','strong'];
+
+  bars.forEach((id, i) => {
+    const bar = document.getElementById(id);
+    bar.className = 'pw-bar';
+    if (i < score) bar.classList.add(score <= 1 ? 'weak' : score === 2 ? 'medium' : 'strong');
+  });
+
+  const lbl = document.getElementById('pwLabel');
+  if (v.length > 0) {
+    lbl.textContent = labels[score] || 'Weak';
+    lbl.style.color = score <= 1 ? '#ef4444' : score === 2 ? '#f59e0b' : '#22c55e';
+    lbl.classList.add('visible');
+  } else {
+    lbl.classList.remove('visible');
+  }
+});
+
+/* ========== VALIDATION ========== */
+const validators = {
+  NAM:  { test: v => v.trim().length >= 2,                      msg: 'Full name is required (min 2 characters)' },
+  PHO:  { test: v => /^[0-9]{10}$/.test(v.trim()),             msg: 'Enter a valid 10-digit phone number' },
+  UnS:  { test: v => /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/.test(v.trim()), msg: 'Enter a valid email address' },
+  PAS:  { test: v => v.length >= 8,                             msg: 'Password must be at least 8 characters' },
+  COL:  { test: v => v.trim().length >= 2,                      msg: 'College name is required' },
+  GEN:  { test: v => v !== '',                                   msg: 'Please select a gender' }
+};
+
+const fieldLabels = { NAM: 'Student Name', PHO: 'Phone Number', UnS: 'Email', PAS: 'Password', COL: 'College', GEN: 'Gender' };
+const errorIds    = { NAM: 'nameError', PHO: 'phoneError', UnS: 'emailError', PAS: 'passError', COL: 'collegeError', GEN: 'genderError' };
+
+function showError(field, msg) {
+  document.getElementById(errorIds[field]).textContent = msg;
+  document.getElementById(errorIds[field]).classList.add('visible');
+  const el = document.getElementById(field);
+  el.classList.add('invalid');
+  el.classList.remove('valid');
+}
+function clearError(field) {
+  document.getElementById(errorIds[field]).textContent = '';
+  document.getElementById(errorIds[field]).classList.remove('visible');
+  document.getElementById(field).classList.remove('invalid');
+}
+function markValid(field) {
+  document.getElementById(field).classList.add('valid');
+  document.getElementById(field).classList.remove('invalid');
+}
+
+Object.keys(validators).forEach(field => {
+  const el = document.getElementById(field);
+  if (!el) return;
+  el.addEventListener('blur', () => {
+    if (!validators[field].test(el.value)) showError(field, validators[field].msg);
+    else { clearError(field); markValid(field); }
+  });
+  el.addEventListener('input', () => {
+    if (el.classList.contains('invalid')) clearError(field);
+  });
+});
+
+/* Progress dots */
+const progressFields = ['NAM', 'PHO', 'UnS', 'PAS', 'GEN', 'COL'];
+function updateProgress() {
+  const filled = progressFields.filter(f => {
+    const el = document.getElementById(f);
+    return el && el.value.trim() !== '' && el.value !== '';
+  }).length;
+  const dots = document.querySelectorAll('.step-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('active', i <= Math.floor((filled / progressFields.length) * 3));
+  });
+}
+progressFields.forEach(f => {
+  const el = document.getElementById(f);
+  if (el) el.addEventListener('input', updateProgress);
+});
+
+/* ========== MODAL ========== */
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('active'); });
+});
+
+/* Confetti */
+function launchConfetti() {
+  const colors = ['#0ea5e9','#38bdf8','#8b5cf6','#22c55e','#f0abfc','#06b6d4','#fff'];
+  const container = document.getElementById('confettiContainer');
+  container.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-delay: ${Math.random() * 0.8}s;
+      animation-duration: ${1 + Math.random() * 0.8}s;
+      transform: rotate(${Math.random() * 360}deg);
+      width: ${4 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 10}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+    `;
+    container.appendChild(p);
+  }
+}
+
+function showSuccess(name, email, college) {
+  document.getElementById('successInfo').innerHTML = `
+    <div class="modal-info-row"><span class="modal-info-label">Name</span><span class="modal-info-value">${name}</span></div>
+    <div class="modal-info-row"><span class="modal-info-label">Email</span><span class="modal-info-value">${email}</span></div>
+    <div class="modal-info-row"><span class="modal-info-label">College</span><span class="modal-info-value">${college}</span></div>
+  `;
+  openModal('successModal');
+  setTimeout(launchConfetti, 300);
+}
+
+function showFail(missing, serverMsg) {
+  const list = document.getElementById('missingList');
+  if (missing && missing.length > 0) {
+    list.innerHTML = `<div class="missing-list-title">Required fields missing:</div>` +
+      missing.map(f => `<div class="missing-item">${fieldLabels[f]}</div>`).join('');
+    document.getElementById('failDesc').textContent = 'Please fill in all required fields before submitting.';
+  } else {
+    list.innerHTML = `<div class="missing-list-title">Server Response:</div><div class="missing-item">${serverMsg || 'Failed to save data. Please try again.'}</div>`;
+    document.getElementById('failDesc').textContent = 'The server could not complete your registration.';
+  }
+  openModal('failModal');
+}
+
+/* ========== FORM SUBMIT — FIXED LOGIC ========== */
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const btn = document.getElementById('submitBtn');
+  let missing = [];
+  let allValid = true;
+
+  Object.keys(validators).forEach(field => {
+    const el = document.getElementById(field);
+    if (!el) return;
+    if (!validators[field].test(el.value)) {
+      showError(field, validators[field].msg);
+      missing.push(field);
+      allValid = false;
+    } else {
+      clearError(field);
+      markValid(field);
+    }
+  });
+
+  if (!allValid) {
+    showFail(missing);
+    return;
+  }
+
+  btn.classList.add('loading');
+  btn.querySelector('.btn-text').textContent = 'Registering';
+  btn.disabled = true;
+
+  const name    = document.getElementById('NAM').value.trim();
+  const email   = document.getElementById('UnS').value.trim();
+  const college = document.getElementById('COL').value.trim();
+
+  const formData = new FormData(this);
+
+  fetch('registration_Backend', { method: 'POST', body: formData })
+    .then(res => res.json())
+    .then(data => {
+      btn.classList.remove('loading');
+      btn.querySelector('.btn-text').textContent = 'Register Now';
+      btn.disabled = false;
+
+      if (data.status === 'success') {
+        showSuccess(name, email, college);
+      } else {
+        showFail(null, data.msg || 'Registration failed. Please try again.');
+      }
+    })
+    .catch(err => {
+      btn.classList.remove('loading');
+      btn.querySelector('.btn-text').textContent = 'Register Now';
+      btn.disabled = false;
+      document.getElementById('failDesc').textContent = 'Could not connect to the server. Check your network.';
+      document.getElementById('missingList').innerHTML =
+        `<div class="missing-list-title">Error:</div><div class="missing-item">Network connection failed</div>`;
+      openModal('failModal');
+    });
+});
+</script>
+</body>
+</html>
