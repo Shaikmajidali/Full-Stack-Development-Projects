@@ -8,8 +8,8 @@ public class MailUtil {
 
     public static  void sendLoginDetails(String to, String name, String password) {
 
-        final String from = "codecampuslms@gmail.com";  
-        final String appPassword = "aygm pggk qozf gmdc";  
+        final String from = "yourgmail@gmail.com";
+        final String password = "your-16-character-app-password"; 
 
         Properties props = new Properties();
         props.put("mail.smtp.host", "smtp.gmail.com");
